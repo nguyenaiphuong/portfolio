@@ -1,0 +1,1 @@
+Place your approved PNG, JPG, SVG, WebP or PDF work samples in this folder. Use short lowercase filenames without spaces, e.g. `pruneground-cover.png`. Refer to them in `projects.js` as `assets/pruneground-cover.png`.
