@@ -21,3 +21,9 @@ No push or deployment was performed.
 - Entire cards now open the three external sites directly, or the original local Causal LLM article without an intermediate modal.
 - Scientific Posters opens a lavender canvas with individual floating S-Think and RExU cards, in that order, each with its original image and caption.
 - Preserved keyboard image expansion, category filtering and all original article interactions.
+
+## Readability and simpler project details
+
+- Raised portfolio reading text to 16px and card subtitles, metadata, tags, navigation and actions to 15px; adapted mobile header spacing.
+- Both blogs now open role/challenge/contribution/deliverables details with distinct contribution descriptions. Causal LLM has only one full-page article action, no iframe.
+- Removed Selected visuals; Scientific Posters opens only the RExU image/caption section without the shared canvas. The existing dual-poster thumbnail remains.

@@ -108,13 +108,6 @@ window.PORTFOLIO_PROJECTS = [
     ],
     "gallery": [
       {
-        "src": "assets/projects/scientific-posters/s-think-original.png",
-        "alt": "S-Think scientific poster",
-        "title": "S-Think — Reasoning-Aware Medical Image Segmentation",
-        "caption": "A scientific overview of reasoning-aware medical image segmentation, including architecture, annotation workflow and reasoning-stage ablation.",
-        "expandable": true
-      },
-      {
         "src": "assets/projects/scientific-posters/rexu-original.png",
         "alt": "RExU scientific poster",
         "title": "RExU — Recovery-Expert Unlearning for Mixture-of-Experts LLMs",
@@ -157,7 +150,15 @@ window.PORTFOLIO_PROJECTS = [
         "caption": "Swarm Review editorial layout"
       }
     ],
-    "href": "https://swarmsafe.org/swarm-review/"
+    "role": "Independent blog design and development",
+    "challenge": "Turn a wide-ranging review of AI agent swarms into an approachable editorial experience without losing the connections between mechanisms, risks and opportunities.",
+    "contribution": "Designed and developed the complete blog experience, organized the editorial structure, and created interactive scientific illustrations to explain swarm behavior and support the research narrative.",
+    "deliverables": [
+      "Research blog website",
+      "Editorial layout and navigation",
+      "Interactive scientific illustrations",
+      "Responsive design"
+    ]
   },
   {
     "id": "causal-llm",
@@ -178,6 +179,14 @@ window.PORTFOLIO_PROJECTS = [
       "title": "Causal LLM interactive article"
     },
     "published": true,
-    "href": "demos/causal-llm/index.html"
+    "role": "Independent interactive article design and development",
+    "challenge": "Make causal reasoning concepts and model benchmark results understandable through interactive examples rather than static performance tables alone.",
+    "contribution": "Designed and built the full interactive article, translating benchmark data into SVG charts and pixel-art visualizations, and implementing the CausalCoT stepper, collider-bias simulation, tooltips and replayable animations.",
+    "deliverables": [
+      "Interactive research article",
+      "Benchmark charts and data storytelling",
+      "Causal reasoning demonstrations",
+      "Pixel-art visualizations and animations"
+    ]
   }
 ];

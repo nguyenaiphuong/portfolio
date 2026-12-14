@@ -24,7 +24,7 @@ The Causal LLM article is a portfolio-hosted work sample. Its official blog has 
 
 1. Upload ảnh PNG, JPG hoặc WebP vào thư mục đúng dự án. Có thể thay trực tiếp file thumbnail hiện tại, giữ nguyên tên để không phải sửa đường dẫn.
 2. Nếu dùng tên file mới, mở `projects.js`, tìm dự án bằng `id`, rồi sửa `cover` thành đường dẫn mới và cập nhật `coverAlt` mô tả ảnh.
-3. Muốn thêm ảnh bên trong cửa sổ chi tiết dự án, thêm vào mảng `gallery` của dự án đó.
+3. Phần Selected visuals đã được bỏ. `gallery` hiện chỉ dùng cho ảnh/caption trong chi tiết poster; đổi ảnh đầu phần chi tiết blog bằng trường `cover`.
 4. Commit/push thay đổi lên `main`; GitHub Pages sẽ cập nhật theo cấu hình của repository. Nếu vẫn thấy ảnh cũ, tải lại bằng Ctrl+Shift+R.
 
 Ví dụ đổi thumbnail PruneGround:
@@ -40,25 +40,21 @@ Dùng đường dẫn tương đối như trên, không dùng đường dẫn tr
 
 Toàn bộ card (ảnh, tiêu đề và nút phía dưới) là vùng có thể nhấn:
 
-- PruneGround, SwarmHarm và Swarm Review mở thẳng website tương ứng trong tab mới.
-- Scientific Posters mở canvas nền lavender với hai card nổi: S-Think trước, RExU sau. Mỗi poster có tiêu đề, ảnh gốc, caption và nút phóng lớn.
-- Causal LLM mở trực tiếp `demos/causal-llm/index.html` trong tab hiện tại, hiển thị toàn bộ bài HTML gốc và các tương tác. Không mở modal trung gian.
+- PruneGround và SwarmHarm mở thẳng website tương ứng trong tab mới.
+- Hai blog mở chi tiết gồm My role, The challenge, My contribution và Deliverables. Swarm Review có nút Read article; Causal LLM chỉ có nút Open full page article, mở bài HTML gốc trong tab mới.
+- Scientific Posters giữ ảnh đôi ở thumbnail; khi mở chỉ hiển thị phần RExU, caption và nút phóng lớn. Không còn canvas gộp hoặc phần Selected visuals.
 
-Trường `href` trong `projects.js` đặt đích đến trực tiếp cho card. Dùng `view: "posters"` và `gallery` cho canvas poster. Thứ tự các phần tử trong `gallery` là thứ tự poster trên canvas.
+Trường `href` trong `projects.js` đặt đích đến trực tiếp cho card. Bỏ `href` để mở chi tiết. Dùng `view: "posters"` và `gallery` cho poster được mở; `coverImages` điều khiển riêng các ảnh trên thumbnail.
 
 ## Project content
 
 `projects.js` is the primary source. Each entry has a unique `id`, `title`, `category`, `subtitle`, `description`, `theme`, `tags`, and `published`. Only `published: true` entries appear. Category buttons derive from visible entries. Optional `role`, `challenge`, `contribution` and `deliverables` describe verified contributions; omit unknown fields rather than inventing claims.
 
-Use a locally stored `cover` and descriptive `coverAlt`. Add screenshot galleries and external actions:
+Use a locally stored `cover` and descriptive `coverAlt`. Add the project cover and external actions:
 
 ```js
 cover: 'assets/projects/project-name/interface-cover.webp',
 coverAlt: 'Description of the actual interface',
-gallery: [
-  { src: 'assets/projects/project-name/methodology.webp',
-    alt: 'Methodology visualization', caption: 'A short explanation.' }
-],
 links: [{ label: 'Visit website', url: 'https://actual-project-url.com/' }]
 ```
 
@@ -80,7 +76,7 @@ gallery: [
 ]
 ```
 
-The canvas displays the poster gallery as floating cards; the expanded image viewer uses a native modal dialog: Tab stays in the viewer, Escape closes it, Left/Right switch images, and closing restores focus. Images retain their aspect ratio. “Open original image” gives access to the original resolution and browser zoom. The supplied PNGs are copied byte-for-byte.
+The current detail view shows RExU; add another `gallery` entry to show more posters. The expanded image viewer uses a native modal dialog: Tab stays in the viewer, Escape closes it, Left/Right switch images, and closing restores focus. Images retain their aspect ratio. “Open original image” gives access to the original resolution and browser zoom. The supplied PNGs are copied byte-for-byte.
 
 ## Local interactive HTML demos
 
@@ -90,13 +86,13 @@ Store the complete original article in `demos/project-name/index.html`, includin
 demo: { src: 'demos/project-name/index.html', title: 'Interactive article title' }
 ```
 
-For optional projects without `href`, “Explore interactive article” loads it on demand in an iframe with `loading="lazy"` and `sandbox="allow-scripts"`. It runs with an opaque origin, isolated from the parent, while JavaScript charts and controls continue to work. The iframe is removed when its modal closes. “Open full-page article” opens the same local document in a new tab. The supplied Causal LLM file is preserved byte-for-byte; its Google Fonts dependency requires internet access, with a monospace fallback when offline.
+Projects with `demo` and no `href` show their role/contribution details and a single “Open full page article” link to the local document. There is no embedded iframe preview. The supplied Causal LLM file is preserved byte-for-byte; its Google Fonts dependency requires internet access, with a monospace fallback when offline.
 
 ## Files and verification
 
 - `index.html`: page sections; About precedes the project gallery, titled “Some visual communication projects”.
 - `styles.css`: existing visual system plus poster, viewer and iframe styles.
-- `app.js`: data-driven gallery, filters, native project modal, poster viewer and local preview.
+- `app.js`: data-driven gallery, filters, native project modal, poster viewer and local article link.
 - `assets/projects/`: authentic screenshots and original scientific posters. See `assets/projects/SOURCES.md`.
 - `validation/`: before/after screenshots, browser check script and results.
 

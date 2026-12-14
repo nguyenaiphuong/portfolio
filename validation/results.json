@@ -1,11 +1,10 @@
 {
-  "base": "http://127.0.0.1:8002/",
+  "base": "http://127.0.0.1:8003/",
   "checks": [
-    "1440px: 5/2/2/1 filters; direct card destinations; full-card poster click; floating canvas cards S-Think then RExU with captions; image viewer; Escape; no overflow",
-    "768px: 5/2/2/1 filters; direct card destinations; full-card poster click; floating canvas cards S-Think then RExU with captions; image viewer; Escape; no overflow",
-    "390px: 5/2/2/1 filters; direct card destinations; full-card poster click; floating canvas cards S-Think then RExU with captions; image viewer; Escape; no overflow",
-    "Clicking all three external thumbnails opens exact supplied websites directly without a project modal",
-    "Causal thumbnail opens original local HTML directly; no iframe or modal; SVGs, stepper, collider controls, tooltips, animation, replay and responsive interactions pass"
+    "1440px: 5/2/2/1 filters; text >=15px; both blog detail modals with 4 contribution sections; no Selected visuals or iframe; one full-page Causal action; RExU only with caption and enlargement; no overflow",
+    "768px: 5/2/2/1 filters; text >=15px; both blog detail modals with 4 contribution sections; no Selected visuals or iframe; one full-page Causal action; RExU only with caption and enlargement; no overflow",
+    "390px: 5/2/2/1 filters; text >=15px; both blog detail modals with 4 contribution sections; no Selected visuals or iframe; one full-page Causal action; RExU only with caption and enlargement; no overflow",
+    "Website card destinations retained; full-page article action opens original local HTML with working stepper and collider controls"
   ],
   "errors": [],
   "missing": []
