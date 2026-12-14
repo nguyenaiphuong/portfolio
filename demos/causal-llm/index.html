@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Language Models Perform on Causal Reasoning Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--pixel:'Pixelify Sans',ui-monospace,monospace;
+--ink:#2b2b2b;--ink2:#6b6b6b;--muted:#9a9a9a;--grid:#ecebe7;--bg:#fff;--soft:#f7f6f3;--line:rgba(0,0,0,.09);--accent:#6f93c6}
+*{box-sizing:border-box}
+body{margin:0;font:16.5px/1.8 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1{font:400 clamp(26px,3.7vw,42px)/1.16 var(--serif);letter-spacing:-.043em;text-align:center;margin:0 auto 18px;white-space:nowrap}
+h2{font:400 30px/1.3 var(--serif);letter-spacing:-.02em;margin:72px 0 10px;scroll-margin-top:24px}
+h3{font:600 17px/1.5 var(--sans);margin:34px 0 6px}
+.eyebrow{font:500 11px var(--pixel);color:var(--accent);letter-spacing:.06em;text-align:center}
+header.hero{max-width:1040px;margin:0 auto;padding:60px 24px 8px;text-align:center}
+.lede{font:italic 19px/1.6 var(--serif);color:var(--ink2);max-width:720px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);max-width:820px;margin-left:auto!important;margin-right:auto!important;gap:16px;margin:32px 0 0;text-align:left}
+.kpi,.card,.trace{background:#fff;border:0!important;border-radius:0!important;box-shadow:0 -3px 0 0 #55514a,0 3px 0 0 #55514a,-3px 0 0 0 #55514a,3px 0 0 0 #55514a;margin:3px}
+.kpi{padding:14px 16px}
+.kpi b{display:block;font:600 32px/1.15 var(--pixel);letter-spacing:.01em;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.kpi span{font-size:12.5px;color:var(--ink2);line-height:1.4;display:block}
+.wrap{display:grid;grid-template-columns:200px minmax(0,720px);gap:56px;max-width:1040px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:24px;align-self:start;font-size:13px;padding-top:66px}
+nav a{display:block;color:var(--ink2);text-decoration:none;padding:4px 0 4px 12px;border-left:2px solid var(--grid)}
+nav a.on{color:var(--ink);border-left-color:var(--accent);font-weight:500}
+nav .sub{padding-left:24px;font-size:12px}
+figure{margin:28px 0}
+figcaption{font-size:13.5px;color:var(--ink2);margin-top:10px;line-height:1.55}
+figcaption b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink2);margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--sans);fill:var(--ink2);font-size:12px}
+svg .lab{fill:var(--ink);font-size:12.5px}
+svg .val{fill:var(--ink);font-size:11.5px;font-variant-numeric:tabular-nums}
+svg .px{font-family:var(--pixel);font-size:10px;fill:var(--ink)}
+.sim{display:inline-block;font:11px var(--pixel);color:#7a6235;background:#f6edd6;border-radius:4px;padding:0 6px;margin-right:6px}
+.note{border-left:3px solid var(--accent);background:#f3f6fb;padding:12px 16px;font-size:15px;margin:24px 0}
+.rule{font:500 15px var(--sans);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:28px 0}
+.rule:before{content:"Takeaway  ";font-family:var(--pixel);font-size:11px;color:var(--accent)}
+.next{font:italic 17px var(--serif);color:var(--ink2);margin-top:28px}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+td,th{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right}td:first-child,th:first-child{text-align:left}
+.stepper{border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:16px}
+.step{border:0;background:var(--soft);border-radius:8px;padding:8px 6px;font:11.5px/1.3 var(--sans);color:var(--ink2);cursor:pointer;text-align:left}
+.step b{display:block;font:12px var(--pixel);color:var(--ink);margin-bottom:2px}
+.step.on{background:#3f5582;color:#e7edf6}.step.on b{color:#fff}
+.panel{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center;min-height:170px}
+.math{font:15px var(--serif);background:var(--soft);border-radius:8px;padding:10px 14px;margin-top:8px}
+.ctl{display:flex;gap:8px;margin:0 0 10px}
+.ctl button{font:12.5px var(--sans);border:1px solid #cfcac0;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;color:var(--ink)}
+.ctl button.on{background:#3f5582;color:#fff;border-color:#3f5582}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5}
+.card h4{margin:0 0 4px;font-size:14.5px}
+.card .k{font:10px var(--pixel);letter-spacing:.04em;color:var(--muted)}
+.trace{font-size:13.5px;margin:16px 3px}
+.trace .hd{display:flex;justify-content:space-between;background:var(--soft);border-bottom:2px solid #55514a;padding:8px 14px;font-weight:500;font-size:12.5px}
+.trace .bd{padding:10px 14px;font:12.5px/1.6 ui-monospace,Menlo,monospace}
+mark{background:#f6e3dc;padding:0 2px;border-radius:3px}
+.replay{float:right;font:10px var(--pixel);border:1px solid #cfcac0;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--ink2)}
+.tip{position:fixed;pointer-events:none;background:#2b2b2b;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;max-width:260px;z-index:9}
+.refs{padding-left:22px;font-size:15px;line-height:1.7}.refs li{margin-bottom:8px}.refs li::marker{font-family:var(--pixel);color:var(--accent)}.refs a{color:#3f6fa8}
+footer{max-width:1040px;margin:80px auto 40px;padding:0 24px;font-size:13px;color:var(--muted)}
+@media(max-width:980px){h1{white-space:normal;text-wrap:balance}}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(3,1fr)}.panel{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="tip" id="tip"></div>
+
+<header class="hero">
+  <div class="eyebrow">Causal reasoning · CLadder v1.5</div>
+  <h1>How Language Models Perform on Causal Reasoning Tasks</h1>
+  <p class="lede">Top models now score above 90% on a benchmark where GPT-4 scored 62% in 2023. But we found that one question type still sits near a coin flip, and the overall score hides it.</p>
+  <div class="kpis">
+    <div class="kpi"><b>10,112</b><span>yes/no questions with known answers</span></div>
+    <div class="kpi"><b>97.2%</b><span>best overall score (Claude Opus 5.5)</span></div>
+    <div class="kpi"><b>62.0%</b><span>GPT-4 in the original 2023 paper</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav id="toc">
+  <a href="#intro">1 Why causal reasoning</a>
+  <a href="#ladder">2 The ladder</a>
+  <a href="#cot" class="sub">2.1 Six-step CausalCoT</a>
+  <a href="#cf" class="sub">2.2 Counterfactuals</a>
+  <a href="#scoring">3 How we scored</a>
+  <a href="#results">4 Public-test results</a>
+  <a href="#newbatch">5 A new batch</a>
+  <a href="#types">6 Where models fail</a>
+  <a href="#errors">7 Error patterns</a>
+  <a href="#thinking">8 More thinking</a>
+  <a href="#open">9 Open questions</a>
+  <a href="#references">References</a>
+</nav>
+<main>
+
+<h2 id="intro">1 · Why causal reasoning</h2>
+<p>People often use an AI assistant to get most of their tasks done. But does the assistant actually help, or did they simply choose easier tasks? We found that if we only compare how many tasks people finish with and without the assistant, and never look at what causes what, we may overclaim what the assistant can do. That's why testing causal reasoning truly matters.</p>
+<p>In the example below, task difficulty is a <em>confounder</em>: it affects both who uses the assistant and who finishes.</p>
+<h3>Does the assistant help people finish tasks?</h3>
+<figure>
+  <div class="ctl" id="intro-ctl"><button class="on" data-v="0">1 · Raw numbers</button><button data-v="1">2 · Split by difficulty</button><button data-v="2">3 · Adjust for difficulty</button></div>
+  <svg id="fig-intro" viewBox="0 0 720 270" role="img" aria-label="Simpson's paradox: raw data show the assistant adds 24 points, but after adjusting for task difficulty it lowers completion by 7.5 points"></svg>
+  <figcaption id="intro-cap"></figcaption>
+</figure>
+<div class="rule">Raw data: +24 points. Adjusted for difficulty: −7.5 points. Same data, opposite answer.</div>
+<p class="next">So how do we test whether a model can tell these situations apart?</p>
+
+<h2 id="ladder">2 · A test with known answers</h2>
+<p>To test how language models perform on causal reasoning tasks, and to evaluate them fairly, we use CLadder, a benchmark that generates small made-up causal worlds, asks yes/no questions about them, and computes the answers with math. Half the answers are yes, so guessing scores 50%. The questions climb Judea Pearl's three rungs.</p>
+<figure>
+  <button class="replay" data-for="fig-ladder">Replay</button>
+  <svg id="fig-ladder" viewBox="0 0 720 342" role="img" aria-label="Animated ladder of causation: a model climbs from seeing to doing to imagining"></svg>
+  <figcaption><b>Fig. 2.1</b> The ladder of causation. You can answer rung 1 from records alone. For rungs 2 and 3, you also need to know what causes what. Blue, amber and violet mark rungs 1, 2 and 3 in every chart below.</figcaption>
+</figure>
+<figure>
+  <svg id="fig-waffle" viewBox="0 0 720 128" role="img" aria-label="10,112 questions by rung and by yes/no"></svg>
+  <figcaption><b>Fig. 2.2</b> The 10,112 questions by rung, drawn to scale (each square ≈ 40 questions). Exactly 5,056 are yes and 5,056 are no.</figcaption>
+</figure>
+
+<h3 id="cot">2.1 · The six CausalCoT steps</h3>
+<p>We also use a prompting strategy, CausalCoT, to make the model reason in six steps. Click through them with the worked example.</p>
+<div class="stepper"><div class="steps" id="steps"></div><div class="panel"><svg id="step-graph" viewBox="0 0 240 175"></svg><div id="step-text"></div></div></div>
+<p class="note">We found that asking for these steps does not guarantee the model follows them correctly. Section 7 shows where it doesn't.</p>
+
+<h3 id="cf">2.2 · How a counterfactual is computed</h3>
+<figure>
+  <svg id="fig-cf" viewBox="0 0 720 204" role="img" aria-label="Animated three-step counterfactual: abduction, action, prediction"></svg>
+  <figcaption id="cf-cap"><b>Fig. 2.3</b> The three steps of a counterfactual. Hover over (or tap) a step to play it.</figcaption>
+</figure>
+
+<h2 id="scoring">3 · How we scored the models</h2>
+<p>We evaluate only the model's final yes-or-no answer, not its reasoning. The tested model also plays no part in setting the answers.</p>
+<figure>
+  <button class="replay" data-for="fig-pipe">Replay</button>
+  <svg id="fig-pipe" viewBox="0 0 720 250" role="img" aria-label="Animated scoring pipeline: questions flow through the model, the answer is parsed and compared, and land in correct, wrong or invalid bins"></svg>
+  <figcaption><b>Fig. 3.1</b> <span class="sim">illustration</span>The scoring pipeline. A response with no usable yes/no (for example, cut off at the token cap) counts as wrong. The tokens and counts here are illustrative.</figcaption>
+</figure>
+<h3>Overall is not the average of the rungs</h3>
+<p>The overall score counts each question once. Rung 3 has more questions, so it weighs more than a plain average of the three rung scores would give it.</p>
+<figure>
+  <svg id="fig-weight" viewBox="0 0 720 150"></svg>
+  <figcaption><b>Fig. 3.2</b> Example: Gemini 2.5 Flash. Each segment's width is that rung's share of questions. The plain average of its rung scores is 85.94%, but its overall score is 85.43%, because its weakest rung is also the largest.</figcaption>
+</figure>
+<h3>Invalid responses count as wrong</h3>
+<figure>
+  <div class="legend"><span><i style="background:#a9c7a4"></i>Correct</span><span><i style="background:#cfcac0"></i>Wrong</span><span><i style="background:#e2a597"></i>Invalid (no final answer)</span></div>
+  <svg id="fig-invalid" viewBox="0 0 720 96"></svg>
+  <figcaption><b>Fig. 3.3</b> Gemini Argon produced 175 invalid responses, mostly on rung 2 and mostly from hitting its token cap. Counted as wrong, its score is 95.67%. On its 9,937 valid answers alone, it is 97.35%.</figcaption>
+</figure>
+<h3>Three groups of runs</h3>
+<div class="cards" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card"><div class="k">Earlier run</div><h4>7 models via OpenRouter</h4>All with CausalCoT prompting: GPT-5.5, Grok 4.20, Opus 4.8, Sonnet 4.6, DeepSeek V3.2, Gemini 2.5 Flash, GPT-5.4 Nano.</div>
+  <div class="card"><div class="k">Newer models</div><h4>3 models added</h4>Claude Opus 5.5, Gemini Argon and GPT-6.1 Sol, each with its own reasoning setting.</div>
+  <div class="card"><div class="k">Reference only</div><h4>GPT-4, 2023 paper</h4>Different model and setup. Copied from the original paper, not rerun.</div>
+</div>
+<div class="rule">Settings differ between groups, so we don't read small gaps between models as rankings.</div>
+
+<h2 id="results">4 · Results on the public test</h2>
+<figure>
+  <svg id="fig-overall" viewBox="0 0 720 420"></svg>
+  <figcaption><b>Fig. 4.1</b> Overall accuracy. Gray rows come from the original 2023 paper (different model and setup; we did not rerun them). The dashed tick is random guessing. Gaps of one or two points mean little because settings differ.</figcaption>
+</figure>
+<p>The overall score hides how each model gets there. Every question a model misses belongs to one rung, so we can stack its errors into one bar.</p>
+<figure>
+  <div class="legend"><span><i style="background:#5f9fdc"></i>Rung 1 · seeing</span><span><i style="background:#e0a458"></i>Rung 2 · doing</span><span><i style="background:#8f7cc8"></i>Rung 3 · imagining</span></div>
+  <svg id="fig-budget" viewBox="0 0 720 340"></svg>
+  <figcaption><b>Fig. 4.2</b> Wrong answers out of 10,112, split by rung. We estimate them from rung accuracy × questions per rung. Shorter is better. We leave GPT-5.4 Nano (~4,570 wrong) off for scale.</figcaption>
+</figure>
+<figure>
+  <div class="legend"><span><i style="background:#5f9fdc"></i>Rung 1</span><span><i style="background:#e0a458"></i>Rung 2</span><span><i style="background:#8f7cc8"></i>Rung 3</span></div>
+  <svg id="fig-rungs" viewBox="0 0 720 340"></svg>
+  <figcaption><b>Fig. 4.3</b> Accuracy per rung on one bar, read rung 1 → 2 → 3. For most models the violet rung-3 segment is the shortest. Claude Sonnet 4.6 is the exception: its rung-2 segment falls behind.</figcaption>
+  <details><summary>View table</summary><div id="tbl1"></div></details>
+</figure>
+<div class="rule">A model with 91% overall can still lose 15 points on a single rung.</div>
+<p class="next">But is the public test still a fair test, or have models seen it?</p>
+
+<h2 id="newbatch">5 · Do the results hold on new questions?</h2>
+<p>One possible scenario is that the models have already seen the dataset during training. To check this, we use a new set of causal questions, separate from the public benchmark. It covers the same three rungs and the same ten question types. We ran GPT-5.5 and Claude Opus 4.8 on it.</p>
+<figure>
+  <div class="legend"><span><i style="background:#dcd7cc"></i>Public test</span><span><i style="background:#8b8577"></i>New batch</span></div>
+  <svg id="fig-slope" viewBox="0 0 720 90"></svg>
+  <figcaption><b>Fig. 5.1</b> Public test → new batch. Both scores drop by 1–2 points. The ranking holds.</figcaption>
+</figure>
+<figure>
+  <div class="legend"><span><i style="background:#4f9fae"></i>GPT-5.5</span><span><i style="background:#e58f74"></i>Claude Opus 4.8</span></div>
+  <svg id="fig-gap" viewBox="0 0 720 130"></svg>
+  <figcaption><b>Fig. 5.2</b> New-batch accuracy by rung. GPT-5.5's lead grows at each rung: 0.40 → 2.22 → 5.44 points.</figcaption>
+</figure>
+<p>The results show that the two models differ most on natural indirect effects, by 7.33 points (Fig. 6.1). Collider bias is the only type where Opus 4.8 leads. Both models score 100% on backdoor adjustment, but only on the questions in this batch.</p>
+<p>Neither model returned an empty answer. Each answered “yes” 47.2% of the time; the answer key may have a different split. We captured 3,574 reasoning traces from GPT-5.5 and 6,428 from Opus 4.8. Trace counts don't measure how long a model thought or how much computing it used.</p>
+
+<h2 id="types">6 · Where do the models go wrong?</h2>
+<figure>
+  <div class="legend"><span><i style="background:#4f9fae"></i>GPT-5.5</span><span><i style="background:#e58f74"></i>Claude Opus 4.8</span></div>
+  <svg id="fig-types" viewBox="0 0 720 420"></svg>
+  <figcaption><b>Fig. 6.1</b> New-batch accuracy by question type, sorted by the weaker model. The dashed tick marks chance. Collider bias sits just above it for both models.</figcaption>
+</figure>
+<h3>Why colliders are hard</h3>
+<p>Two traits that are unrelated overall can look linked once you only look at a selected group. Among admitted students, athletes seem to have lower grades.</p>
+<figure>
+  <div class="ctl"><button class="on" data-v="all">All applicants</button><button data-v="adm">Admitted only</button></div>
+  <svg id="fig-collider" viewBox="0 0 720 300"></svg>
+  <figcaption><b>Fig. 6.2</b> <span class="sim">simulated data</span>Admission depends on athletics + grades. Filtering on admission (the collider) creates a negative link that is not there in the full population.</figcaption>
+</figure>
+<div class="rule">Confounders: adjust for them. Colliders: do not. Models still mix the two up.</div>
+
+<h2 id="errors">7 · Three error patterns</h2>
+<p>We reviewed the wrong answers from Claude Sonnet 4.6 (892) and Gemini 2.5 Flash (1,456) and found three recurring patterns.</p>
+<figure>
+  <div class="legend"><span><i style="background:#d4ae45"></i>Answer flip</span><span><i style="background:#4f9fae"></i>Direction error</span><span><i style="background:#d47f68"></i>Adjustment confusion</span></div>
+  <svg id="fig-patterns" viewBox="0 0 720 90"></svg>
+  <figcaption><b>Fig. 7.1</b> Share of flagged answers by pattern. Totals differ (312 vs 455 flagged), so we show shares instead of counts. Sonnet mostly gets the sign wrong; Flash mostly flips or confuses adjustment.</figcaption>
+</figure>
+<div class="trace"><div class="hd"><span>Answer flip</span><span style="color:var(--muted)">illustrative excerpt</span></div>
+<div class="bd">… ATE = 0.575 − 0.65 = −0.075 &lt; 0, so the assistant lowers completion.<br><mark>Final answer: Yes</mark></div></div>
+<div class="trace"><div class="hd"><span>Adjustment confusion</span><span style="color:var(--muted)">illustrative excerpt</span></div>
+<div class="bd">… to remove bias we condition on <mark>admission status</mark> (collider), then compare …</div></div>
+
+<h2 id="thinking">8 · Does more thinking help?</h2>
+<p>We reran Opus 4.8 on 4,608 questions where it showed no visible reasoning, this time with a minimum 1,024-token thinking budget. Its accuracy rose from 88.60% to 90.23%.</p>
+<figure>
+  <svg id="fig-fixed" viewBox="0 0 720 70"></svg>
+  <svg id="fig-think" viewBox="0 0 720 330"></svg>
+  <figcaption><b>Fig. 8.1</b> Top: answers fixed vs broken by the rerun. Bottom: change in accuracy by question type (percentage points). Extra thinking helped most types, but slightly hurt collider bias and marginal probability.</figcaption>
+</figure>
+
+<h2 id="open">9 · Open questions</h2>
+<p>The old and new runs differ in model, prompt and settings, so we can't isolate the cause of each score change. Next tests, which we haven't run yet:</p>
+<div class="cards">
+  <div class="card"><div class="k">Robustness</div><h4>Reworded questions</h4>Same answer, new wording. Do scores hold?</div>
+  <div class="card"><div class="k">Process</div><h4>Step-by-step checks</h4>Score graph reading, formula choice, arithmetic and final answer separately.</div>
+  <div class="card"><div class="k">Compute</div><h4>Reasoning budgets</h4>Vary the thinking budget and plot accuracy against it.</div>
+  <div class="card"><div class="k">Calibration</div><h4>Unanswerable questions</h4>Does the model say "cannot be determined" when it should?</div>
+</div>
+<p class="note">CLadder uses controlled, made-up problems. High scores do not prove real-world causal judgment.</p>
+
+<h2 id="references">References and data sources</h2>
+<ol class="refs">
+  <li>Jin and colleagues (2023). <a href="https://arxiv.org/abs/2312.04350">CLadder: Assessing Causal Reasoning in Language Models</a>. GPT-4 results: <a href="https://arxiv.org/html/2312.04350v3#S5.T2">Table 2</a>. CausalCoT prompt: Appendix B.1.</li>
+  <li><a href="https://huggingface.co/datasets/causal-nlp/CLadder">The authors’ CLadder dataset on Hugging Face</a>. The dataset section links the corrected, pinned v1.5 file.</li>
+  <li>Pearl. <a href="https://ftp.cs.ucla.edu/pub/stat_ser/r350.pdf">Causal inference in statistics: An overview</a> (2009). Causal models, interventions, and adjustment.</li>
+  <li>Pearl. <a href="https://proceedings.mlr.press/v6/pearl10a/pearl10a.pdf">Causal Inference</a> (2010). The structural causal framework.</li>
+  <li>Model runs, new-batch results, and reasoning reviews: this study.</li>
+</ol>
+</main>
+</div>
+
+<script>
+/* ---------- shared ---------- */
+const NS="http://www.w3.org/2000/svg";
+const C={ink:"#2b2b2b",ink2:"#6b6b6b",grid:"#ecebe7",track:"#eeece7",out:"#55514a",paper:"#fbfaf6",
+ r:["#5f9fdc","#e0a458","#8f7cc8"],gpt:"#4f9fae",opus:"#e58f74",
+ ok:"#a9c7a4",wrong:"#cfcac0",inv:"#e2a597",pub:"#dcd7cc",neu:"#8b8577",neg:"#d99a9a",
+ flip:"#d4ae45",dir:"#4f9fae",adj:"#d47f68",sand:"#f3e6c6",wood:"#c9a77c",woodD:"#8f6f4c",grass:"#b9d1a6"};
+const LOGO_URL={"google": "data:image/png;base64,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", "deepseek": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAQ4ElEQVR42u1bfZCdZXX//c7zvO/d3RBECoFApS0g4I7V2lhrtXVTFYVkswh4GRAtSms02azlYyzqtNxcpjLqqDiGbGSHqtFRRm5xCpuEKKFlRbE4ptqiW8uHXzCQQEpJQrL3fd/nOad/vHuzN8t+5cNoOzl/JLl37n3ue85zzu+c3zknwFE5KkflqByVo/J/Rnpq5mHGw3Uej7wKxloNvA/3CbAYALBgFNZoMP46DMojpXS1CgGAg1PUCNCWL7fkqTR+SKL74p3r+DjMCNIO5cn8wXypVjMZHQWf7p4w4IJR2NNPg+OXOvFeNzhSZ2g0EAGgWrM034WztcBLBfFEwGVRi0dPCcmDQ0MspnZ7uJE6wpMJrjjuBHfDc9s1AazWsxpuBAhHxANqNZP7ABmp84B/8LwBq1QEi6G42EzfCMgZPgEMQFIBxvbgScvwJxtuweO11WC9Tt3fAYy11eDWHbq10ikvz8b0RxvWulf11MyPAIrJn5+DVKvm5mYAM1YvgbS77rKr7Uwp8HIDXmrQUwk5zkw7QImEPm/E0xrtZ4Db5gR/CuJi53AWBYgB0Ggws8J5OFPcr6m8fcOnuaPl6pMNX69Tz++3szwxaqr0qUgo8N4Na3lrCxhH6oiTvzuTTq3Q8bNZqUHGBhDfNmBnKHA5oBdYgZdLglQEMEh5lWWIAxCQgBlgCrSULnJVAmqAkKAIvBn2BJUrNn2aO6pVc1Phw+hoeUlOcbbvgAs5QiwUIrilbyCeptmez26oc0c7VrwQP1r6jOMQGXv7w/WA835G5RuMb11uCysV/K0BVyQp5sUgLYUiDTYLdJEGK5WmABACMDN1iUjI9LFN6/iL6ZQHgBbOUHA8idLYpJgCSYV/Fzn/vRd8wAafaOJjW4dYtIxQrZrr7oa1h1MLh3pX2cc6OnFdkU3jAa0H6ltlVQo+6xOcnGdAPqahdYME3WwBxPE/Jn+MBDXAnMfp5/3Vnt9u3MonFi23ZOs0IFh6bVTA7fde3tQoTk5OO3DDKVHfcPrV1vf0sShG6hZbBq3WLM32osIczgqcDYe/8R4XZWMaTbHbT37kalVdo8G4rD+u9glqMZSKg3Ag/eHJm6SqapLK/LSza/1577FLNw/xmTKW9wfZBaOllxH2jClg415UnkJnUS3bg7zjGHlz83m9YaTuPlitmmsutMsEuDTbod0KdNEgdHKi80CRaRAvPqo+LvunG/Wl8vaJtFNqRY4QoypID/Cw1gwkpchVncMb0/m6tXdFsWykzlCrmbTHbXd3aQA1/3AoNJShZNZ+EIAkH4OCeGffgL0qO0nvTRN8WRyW0snvOZGTxMmJpmpFrtEIioMB8j22l5gjdYbeFXZNZR4+lY9pUYIkf6XFkplF58WJACHghuGbWdtX6u4rcsrqcesz+gOfyO+HoErQTXFaAaDwqXQVmUaUkMh92a40FsyoLoHEHH3SivmROkPfSnuDT+1TRRPhSCjfcuMYVItCY9qB65cN2HqsBkEANZNWIVSvUwn5kvMlsE59miSkdBVZVJKuxCkKSE4ob+oTMBZ4ePde3COAsbsbdu61Ns+oXwAIVZUjoXx7OBB0+ZgWaQV/0fcs7li0fKvHahhqJiN1RJixI+DWbEyfFC/OzKYofgxmaqTIDMgcfQKSuHFkPZvSsm6lievSDjl9Is5+LdQkyca0SFK87ZR00T/2LB6HfQOql0AaQ9wpJsvFgULRqY0w/cWZWV7plKQ5ppuG13J9tWqOgHHJSpzkRB8hpMtMeSRvf8oHhRWVDkmKJr5+11pUazWgDqA6CjYajEvfH66qdLmbQg6YqrXce4bzIgyodIkrMny3kuH8xkLsxmqYADQHXJlW5BhT1V+38qWXMsmbWiQduKhvld5Wr8OwGtbdDatWzW38nP9MPoYrKdhDEdsvK4zfNcwCzAIAJIm4pCKuaOqXd0a8pTHEnVgNA2lctNyShV5/6BN5WSh0POdCQcBatcw46BhBAkcOH8xC2im+yNDY+RDeMTLC0FMzvxhAvc6wZIX9ufd6bxkIE89EIXxS/jvkqhTcr1E+ObyWGyZzAS5Zkb/OO/dts/IAceWXW7U8WgHB8nVJZsq6HoCbzf0OhxGSDvGxwJYi4l2bBrmtWrV098lgGsLrJPX3hkKtVR9QSKhth0iDhh/B8gfuXFt5aIJYwdr5ghfKuS4RhkyDOHqN+lgR5atqeEQsPKuAQHiSgOcY5Q9o+soklRMokFAAGjWWQH7wwNkCMxKEIbZxB4D0RVNDUpE3G/C9vlXh2sbNbABA78p4eeLBWCCOs7HoE/ois/uH13BgMqOt11/INzzI15qVtaY4IgauHF7Hb05Lkq624/OI11rAhYD2pR2yIAYgBo3kwYVHkoq0PM4l8BqBUGgkx4sd0ueZRuflJeLd7b399s8AbiN0acgBsMwWBrBEAzm2p2Z+ASDdQKiT2gCmJFtcttIeFY8zNGhwifgY8aZdv4VvdT4IN39+2W1pMbLFgLazq95r7ARX4DIDVvkEZ4UcUG178DncvPMUVW5ixCcJZObwalBX+ETOyZv7n2VmBsCSVIQChByw/fDPQlIRXzT1juFB9/aZWOY+DzDqAtPS28QBRYgLRuo+9NQMmye5zMjk/t6nuQPAmnPfaZ/vejFWUPCRNJEX59ncjUAhYig+vmld+q3xtx7oWbn98y/CgqG0Uy4rxjSUXKSMMwAsinEqTrj9PM7KV0b8V/vFzdwTNMxrVZYsa+eXzPLI1uLVgLGnBndPnXsAfHLpirGvGzo+k3bIsiJTNQM5A0iSlBgMju7uvgH7BYgt2sQNGwa5A8A7evtjlnbIuyd7wnRU3FiGgEAemmv4STt4lVjAcw4gY1tJX409NfMb13X+9K7Psq8o8CHnRUSEU1drEz4tQhjwpAXdnKQYQIKbWudtWCtXFpmOJBVxZhZnrx9EihxqhodaITurAQyWA4QRVAVgeCUAlD22AzNErWZSrZobXsOPa8AFFOxxXmQGI0TnAZrcP7zOXZM3dRtMzwRozz9VcjnR7F0x6E5xwkkB/wI8EQdC9YnC4VEAKFPebB4A2UUpaaMGgJSXXXiVLQRoLTY2V6nXqY0G46Lllty1lnflGd5K4LlpjUD6IjMA+u5l/XF7WpGTCflRrWZyzEJYT838neu6Htdo1/kEYjPcKAF1HjDgwc1rmJVd39mbpALTba0oVdWYVNAVcvwZYOyZ6HQekGwdYrFouSV338Lv5AWWAtgrIi0UnxIJSVmgChj0d+t16tlPgQtGSyOcEtzniyb+3SfTscD2o+QbcwXAMgSIh6XswRjRchm9CKC12lGHYoRN6/hAyHGZeIhQ4gvr9nG6oqohV/VeFvf228VDQywaDcaROsPQEAsDvuKS8TJ9qj630BeZNiXim+MZa06zAi5baR/xFXy0yDUSEFJoqrsKJ2duXsNnDnX81Gp2Ll1pH+noxEfztrQ2pSIUgGowuUEMt+WGzEl8HcnrCTlboxomVZ0Gi0kqUmT6zQ2D7rzWLGFuHmD4TgwGQgQgTTWknXJsovFyAOhZDYdDkK1DCD018xsHeWM+pncnHeKnR3TSzGhK8SlWB+ioo/7EJ+6rQjmn7OZNUXKX+Z8i8g8AcN8BhK5kXfi+RntcHAgzNUBCATPjqvMGrFKmkkMZR9MWAwozRoxdGXI840pE15lqxLypkRBHSkeRawxBdcrcb6bOi+RN/dnO3RgGjAeSweSeT3EPKff4BAZAy+JENe2QM5IQr6jXqT21Q/OCep1avQSyafCYbWpY4TwEFJ2xSUY6QM1MjaCbjmwRUJ+AoH1iZD2b5bPOPWTHGRe+ohG08dcEGIManbv+vIEdx7Zu8FCM0GgwlsUN78gy/WrSAT97cUPO0uJSl4jLx/QnQdwXaq3+4QGIwIwd2zFSZPpjnwgNFkFKDFBfwakuvPjGep266H1zH6VXq+ZqU9QQI4DWaiZdFRkIGZ5yHjJbWpvFPEqCFBnYvIZZOUc8MMCWntUoGRPl4yUOTLSr86bGpCL9S1fakq1DLHpq5ud62/U69QWGqFNHR8HGTXzWDMvFCUnoQfYQQtopPuQYvOtmbpkL85smhForK5D5O3SrT+QVodBI0JmZOicw6HMW5Y+HB/noVOOryTs8x/0Pemj4+T+t4WPts8YXDmHimkqXrMrGNHDa1Dj1MCWpiAu5bi1EXj9/G0KjAT3Q2x/HANroaLnFYdC/bnW/JtiaQkSOp9ONS1baySP1si833cLBMTvwpiTFFgX+o+8D8Uvn99tZpfLGljeM1BGrVXOdC+TaPNPvJxXxcyE7bajvNOj2aHLx5jXMyvHZwdUq+/Z2qlVzG9cm9xWZ3px2irfxjiqFEgqNzstZicOW3uV22kidYdFyS6Y60BmeKzKYqXV5L+9KHbZeMGDXAeXmR2k8Wnc3rFFnnhd5VSOecX72MtfMzHkRQPOsiG/bNFiO1usHsSEyxYpM2ejYfTJ8YviOT7AoZBNVm5nFJBWnEb+MWly6YW363daN7nuAmkl1FBw7Uf8tSeUVRa65iKRJBQg5vlUEvH/TOv5nKyRaf/eutD/1CbZo1FQVNnXKK7tB4vF8aMoFG2/hfT1XWMfIF5EdSqUq7QVLdzds8xpmUXGxBmxzyYRrknRFrhHEac4l/3LBgA3U69QW2PXUzFdb+wYiHzJDQcKbquVjGsTjDUmCf13Wb1e08KC7uyQ7Gwb57SILl9CJiqMYpggHg4mjaMCzvgM491qbN7KeTbBchjhQ5jrtktS+W+m3P/QO9wI4LoSJjoyZKUlJKkQM2IyAD985yB9OPqe3P/7SOXlJDKokxcyiiDifAkWBzxWP4KrNm5n11Mx3Pgu3eQ2z3hW2zCV6Oykd+zVF20pecYR4IBZ4jILbNGD98CAfPaxbYtXbzTUuYVz6PnuNr+hGETmhyNuR2swMmlTExQIBxD3QuMXgHjagQuJSEheZThqzmZkRWukQV+T4rsX8vcODlR+3//b577PXpxV8zXmcWjRbGyntIWFmBnNexCdAyHUvgEaucuPda/HI+AqNHfKaXCtVLVlhL0sSfN15nFM0NbQPQwwWifJWyYlBSjmRsRmHHT4VHyP2AvpFgdyeeDyEJ7Cz0WDsXb7rBKnM/4L36FUFYjCYaWQb0ltZsUQAbt6xkuzdpfcOr3VvPtB6gLNuiTUY3/KXdnxnF271KS4sMsC0ndKaGaC0kjjv17icJZ2JiPgU0AjEQv8bxFMw7AaxV5z8jqruhkohHq9x49sK+3UTCEABNcSYx6uGB/3Nh9UA7Xt6ALBsla0S0b93Xl5UZAYzO+hhyMQQs5wEiYiQgE8B54HmXv1axct7GjdxrO8ae5UEvCKankmVhaAea5AcwHYKHkGOB+/6HH8w9Zrc4dgUHd/UrNepS1fY6S7Bahgu9wmkNQwZr8Jl7rPCMpYJlHRPxLkEiIU+ElU+vGEt75h+92/m5cdf2bJ0u3v19dur4dAP0wt9Ii8yAzQAqlZiwww7hCWwiYgrb9sMiEF/SshQBqzbvIa7yt8qy9vWmi6m2UuePLH61W6Ljxc7LUMsvdpOTSKWKrDEVP+IlFO8LzdEx5Xd74daM8AQtCDwc1AeAHGnNvGNDUPcOxV3+I1cl29tjLc/aN8HbT6aOBOCMy3iNBhOMNN5pBiAvUB8jnBPG8ITsPCzXSd2/LydWB3wzu9vhFg5xWmRIRzE1nb5XeP/g/8wMUGtZ/rUgtFy3WXyssJROSpH5agclaNyZOV/Ae95pGYrbocJAAAAAElFTkSuQmCC", "xai": "data:image/png;base64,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", "openai": "data:image/png;base64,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", "anthropic": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAavElEQVR42tV7e5RdVZnn79t7n8e99UhVhEBAsHkkkEqAaHAaUayK9oysblvtwXOLAE58xteiG8wbl566LMckJLQKNrRxmqWtPKpO2+lxGIaecayUqwG7CaCQVF7EBAYkBJJ633see+9v/jj3JlWVSlIk6po5/6SqUvfW/b79+37f67cJp/lwTyCpFJmdqztvanLVX1cy7UoSLzP4aTsql8+558ERACACv9X33rZsmXP15s0Z/gCPOi3jw1BQqWx2LQ8ucoT4G225BQwQobW14F11SFdbiBBwGAqgfEoHMEAIQ8L8fnrxGXlbwR37zItrOh8bzZzwqk0/rpyuI6fziNN4DQHAy7cHBVL044IjW6qZMQwgNca+ORZrz1Ef37c6uILKZe4JAnmqN4yCQFC5bHc9TffPavI3xdrMO7e5Ybkvs3uIwFEpEL8vBIjTOH2ictnGPi5ypLx2OE5ZEGR+SiQsAwVHIoP4MgAOglOjqRRFZvvq4EIlxdJDo7HRls2rQ6NZg6s+vXfNkveUoshMx5F/GAR05ZD22Hkt0/awIwUxxsGTIEfTjAm85MXlfzGLSpFlzlEz1bMVWwUAOCQ+0eQ5rrHMBEgGqVgb1tApAARtbf9vhAARmMNQvGP9QwMAfu0pyWDYcfFB2rBpKXjNWjqfBMBbu9pPeXrMWMAAU/41O4LIWDtUhPOb8Y4/EYeMR0gYhuL3yQFA7dQY/N9cJQmYTFAsqplhAn1hf7jU7yj3GcbUKOhAR815/DbLTEwggFkJARBee8CbM3QyEmQGEcClKDL1n5XLZQucGHVn7oByn2EGNRVaNg9Wkl1FVypmPoYCIhFnxjb7zkU6iT9KAG8Np0YBlfOTJcZZxjLATACxkgLEeKlcLtsTxT+HoSACP3l7UNi35sa//c0dS5498NUlz+1a2flAnqlPzRun5QACGKVAnF/eXCHLX8qNFjwpVGCYWRt728STnpT+AN4eBi6AmcbmZEEASyIAtA8Azm47RFMaXy7b7bcHM8/x5c+bC+7nBdE7AVp4VpP/qR0rg0+Xoshwz8mdIE4WV7UPOCWUKIpMb9iu5mzs6R1L9Y9m+I60DDPuV+RoknHRda7Ztbb0XpTLzJNPpOYykWRNDJph2YJBxDUHWsLe3HlTG79tdTDD9+XjDa5zzeGxOIszbZPM6OFqajwl7967JriUSpENwxPbKU5kPOWExEBOelMRSwc6bBiGQiheO5pmI46gCRmBQNZVAtC4jTBFDHeFBAASxRkENBquMwWLODMQ4OcAIOqfxeNjHgBeDT9cbCH5WIPrvHugkmgicohIgKBSY7jZc1uslYsBcAfap++AuvFhCPFmeHNz3dtTxSKVy7YDW8Vl34xeTY1d1+Q7gsdlBBDkSJxZT8mP7FkbtCGKLI9zZNTfTwBgjZ3pKKEsg8GAkkJUMj1syNsBAEFPZI+GTJQXTaNxw8PNvnvtUDXJhCA1gYGJ5FCcJpkwvScKvykdUGfU/eFS/5ak83+Nat7zYrK7f/9Xb/yHF77SeUEpigyH7RPK545yn+EwFIMZf3uwmuwrOFKMI0RihvVd5WpNIQGMmtEAUC+SSOIsRwoQYIlgPSUhCTvb1v/oMDPoaAYI2yWVIrNrZek7rQXvIwPVOCMiZ5JN1ncUjOW9C9ZHLzKDKM8K00BAV0h7br3eS6vVR1oK3gcyY89RQlxWdJwbGgviqV0rOz9I5T7dEwSyDkUCGPP76dpvRVXDtMqVgnL6OIoCNRyntuCoG3avCBZSFB1F0tYddXLjs5UQQI4AdoQAg54BgHoNwWG7onKf3rky+EJrg/eXg9UkA44zPneAkgTm+2t1tpgWCdY95cw8p8CEPxmqptZYa1Ot7UAl0WA633PE/9y7pnNFKYoM0bE0Q6W8VG27q/sfh+L0502+I3kcITKDPSWkFdQ1vmboOBZ354txJMEAwPbfJnSe5T69Y+UN1xVc57vDcWYsH9/IMbNuKbjOkWr80OUbe+7rCfKOdVoOqMPsovIPBwH6jSNF/T8EEalEa5saS82+u/E3a2/sef6Lf9Y6VUh4hK+k2mhBOFogUY0LfCU/snvVkn9XiiLDQSC3HkurFzAfjXI5mmTMVj5XdxKVIrNz5Y3nFZTTzczSWEtEE7MTM0yD56jhOH1h1K98jsNQ1Llj2mmwnjMJeL7oKsFMenxxwwAGKqkuuk7Q1Nr81I7lN/4xlfs09wQyiCLLPYG8eEPPr6uZ/lGz74oJKADYVZIM6zsBIALQUWN3ZlxgcwJiVwoyln9bNGYvA7Q1T3tKSkSeo2bH2hoimvC5LTM7kkgbM5wBH7+6/Oi0W+gJb9S1I2JmEFK7eihOD8xs8FxmGObaSQJEBDVYTbQguqzBp749qzu/SKXIEMDP/KxVMEAkxJ2jaVaVggRPQEFqGz3nQ7vXdl5XiiKztVbgEPHsvAokdpUEgXdc+K2ouiMMnMXlPr073nlfi+9eOxKnut55jj83SWQ8JcVIaj7Ztr57T2/Yrk5GfCd0QLmcp7DLvhW9mlaTa8dS/Uiz70gliMafJhGpSqZtathr8t379q1d8oPeLwWNV2/enO299Xp33obuA5k232v2HYEJxRGxJAE2fCcAdHT1md6lS31mnKNt/nmVIBCJ55lBC8pRumNF8MXWgve5Wq6fIu5hWgqeGk7Sb1y5KdrCYbtaXO7Tp90MEYHDMBRt397y2sXffGjJSJJ9SgoabvSUZOajbyyIhLXMw9VUN3pq6R+1qCe2rwgWzr338YTDdmUYG4bjbNCRE1Ewmmam0XM6dq4qfYgIfN75lbfVy2AQk2UG2PYTgftXla5pcNV3RuLM8PEnD8swMwquOlJJHmu7K/pab9iuUO4zZ9wOl8tlywzinkBetqH7B6m216TGPNVa9BWYbT3PE4FAUAOVREshrmz01L/sWX3jp6ncpxdsig5qY+9t9CajIPcGAd8AAGNFA4CCZYZlqERbsOLntoUfLrpSPExETmYtESaTHtuCI2Ul0f/HiuQ/MYO2osNOWXGearx1sqe3BqltyxY5LWfNXecIWg4GqpmeAElmGClINroOKqn+/sCRkdtmzz4PY8nQK44QrYk2tk5eOWxdORjHH5SElx3p7I0zbV0lRaLtG/Pu6p61Z3XpkRm+1zlQPR76DLAiMo4UYjTWi+ff3fMLDgJJUfSWTh/T7Znr5TAA7F5T+hNXyO8UXdU2UEnz/vWYYQzAthZdWU3Nc3GS3WAFrmkpeA+OJJkFajBm6NaiJw9X478F8d81u9620TjTniNVos2LzPyLJt/99EiSGcLx0Of89erwaHVt26Zofe9bjPu37IB6ht4atsvF5T79q+W3NDS7+k4i8RUpCJU0m4QG1k2eqypZNmCZQ4DuVIJasnzcRWC2BdcR1Uw/zxbfaPRVz2iSWRAJJQgFpTCSpHZyuqujp9l35HCcPXb5Xd1/VjPeYGroEzMQlQJRb6mP9gX9/URRZOiteqwnCGR9+rJ3dWeHlOKeBlddMVBNmZlZ1D60tWxdJUTBURhJsqlGa2DmjEG7JNEVhmuTkNwQO9XJg2EdKcDMhw2Z+XPWRW92haByGbY+Wq/PGN/onzVhSnTGCDgRGp68PSic46kuIbBCCiHGo4EZTIRj0J/ij7tKItHTC13LMDOLrjxcSW9tu6v7u3tuvd57dWbVnMzY/SuCc7VSF5Gwl4FpPhhXSEGZ0fa+SwqX//NpOWAqNOxe2Xmdo8Q9DZ5aOBkNJx+G8pRQn+r3iq4jqmm2JyvwFQvKUTrB0HCpL0xySaZxJRjzLXg+CHMAXOgI2eQ7EoKAzOSR4kiBgWr8XaqfJgB0zJ/FUVQbQXd15c1xveObBhp6l7b775g9OyRBqyaj4UwfApmCIzGSpB9s2xj1/earN73DGDuPwO9m0LsBXMHgdzS6DklBMJaRGYvMWOice0ytoAUTsibHcSpZ9tNpIyAMQzG/v5+CIG9jO47O9fPnbMwS89GmqVy2u9d2XudgAhogiM4IbUSAMayJ6L+CcIkA5hZcVXSlgLaMVBukxqJWsXKtV6faKdVbLekqQb7KI3K4kr6PtoeBW0hUQLAiAx8WkAOKMEAkhhoyb/SlIRWfzqLyyduDwjm+LCshVjKAaqb5jJ0AoMlzkFlGog2MtRag2gicqU78ABgEEgTpSglXCggiVDINY+0rSohfVVP9+LxN0X20a1XnM61F912WAWMtstybDKACYAzAGAEjDIwAPMygIQIGAQwDGAJjmIgGIfC6gH0NqXtINsrhi8o/jAGgf3lpQcGTP2FgTqYtg3BGe778hJnoaEVJtj54caWAqySUIGjDGEuzDKD9RPw8gZ4QwFMNntlxTjkaPbodJvCFo4k2mbUpMSSICSABoEESNQhBEESQlP9LBIg6NxDAtbyljUVVA6yyYRtnh3ev6XwdjIPMvDfRpuI7ivjYMZ1O5uF8UAxmIhCR9HODBQCMJRkya1/WKe8QhG2W+BkobJ9zlTkweSjSEwTy7LZDtLjcp2nX6iXvcwR+0ew7pE1tJsVAXpvnvbDlYz9jZksgy2AmEHOt5yYGMSCJIKUgKCEgiaCkQJxpJNriTALAkQIFR8ERAtpaDMepJmAPBJ6WJJ800NsaW93ds1f+eGwqLcPWHYfojf5ZHETRhH6BAOCFlaXFM1z1wcza8421zRZoIqABQCNARYCLAPnM8AlwhSClBEEKkSMCdELjiAiVVCOzFqdpPwsiMOMVQXiWiH4prP2lIPnr2n5yOmFD9WqwAwC6+kx9WEJhGIrySYYH3BPIZ3ZUvbOTZq9ibEEyF4TDBcOiQZAtwsDVLDxJcEHsgtkzzB6RKAqgNW9xcaOn5CWptvatcgAzWEkitvyvDH6CgQNMdEiChjJjqlLKuFYkWjaCfQGjSY1USY/YVI1edfePK1Ol8XrzRPWYCNoO0db6mKqtjdFV5t+FKmP/iuBc68ifSxKXx1rzdIqeqZ6Co5CjLseRsYzMWhibh+f4R1trAFTAPAqiIQADAnSYCEeI8NJANbn/6m9vea0nCCRNS75ybFQLdHVRfakRAEBttr91xyE6/0hBzjnYpCmKzO47gvMVq1UEfEkIUtVM55smouN6+1OlPsMwAjCNvuMyM1JjkWjDgqBzlJAgMHEtzQqAJpB37WuB3IGVLDtUyfSqtruiH9LvokrrCQIZ9PRYIuLepe3+hefN/iIRrSo66tzhJIW1bDnP4SLWBtrydD3ARARHUKWqzWddCTDoejC9C4zLGjzlCqK6Q2CYDZiZQGCwOJoqibi2dWMGs6ekI4VANTMfPiMHhGEoumptJQDsXXtjSYK+XnTV/LFUIzNWAwwphJrhuxioxv/bMq5wpZyVWcvEzDhFSDCz9fJUt29Yxx1X3bXllW3Lljlnnz10obG0iEHvtWyvYaa2oisbVS1LJNoiM+ZooURgwtG5BWeelJRYe+SMu0EA2PfVJe8jRpen5Ae1sahmxuRpm7jJd2SmbcWCv5hq6zR66t5Kqj3LDE9JkRo7jS6QbaPniMzYI6NZ+qErN/5k2+TfeSm88Tyb0EIDfi+A9zD4ClfJszwpYTivHFNjAYbxHSkLjsJgNeml09UHAkD/ms65vhBfI+AWR0qMJtlRw5XMx2PVzPysksSf1YYubG30f5Eag8xY6ykpMm0OMHChqO0cau0znagC9B0pGXw4ScxHL9/U88T+cKl/AAd0R7nPTGb6l8PPzNRp5QoG3sNsrwVoIRFdUHQVqpneaS02Ss99mN5COiJ05Qqx/jUfe5sv/BUM3Fp0nIahasogWDALgOwM35Wx1kcyi6/NXf/wff3LSwuKnnrGMDupNqal6KmRJP0Zwz7Q6HgPjqaZFUSSCNCGp6wpmNkyiH0lJAGV0UwvWbAx+inXJ8H56Eds3XGItqLDTk7tr4bLiiPJ4HxPiLfvHBl87E/vfTyZ/kxw3Km/uGbJp5TEnb5Sbx9OMljLhgiSGdqRQhUciTgzW9JUL7/87mj/82tuai3APOcq+Y5qqrUSQjiC0riqL2VHrJ7Z4N06UEkNg1MAqRLUXHMCja8FGj1FlczAWGscKaUSxNU0++y8jdEDU43Fxhc/Uw1MuCeQKEWWTpkCewJBpchsXxGc2+Cob/uu6qxmGqk2mogk50TGLb4rK5k+CGtXXby++0f11+9Z3fmPM3z3Y4PVRBMIMwquenMsXrZgU/T93as6/63gynczA7E2zwL26wXHfbSSZpaIBDPYVYIyY37LoHtdIb4JAiWZ0VKSbHAdGkmzNZev797AQSAxqcydbEsUBCIIgJrhfHKJTE0rQKXI7F7b+R8bHLXNd1XnUDU1qTZMRIqZjaekaHQdWUmzBwcyXnTx+u4f7bn1eg8A+lcGK1oL3scGq6kGgBkFVw1Vk+4Fm6Lvb/9S0MjEszNj6wIAfdmG6L9X0uzRGYV8r0gEyow1TZ4721g7WLH6/ZJotOgqZQybsUSbFs9dv2dN5yaKItMVgk4kh6kryeprvFNLZAi8J7y5ed8dSzY3KPUTJpw/VE005RsaZmbbUvAUGC9VUvPxi9c9csuijY/8ds+t13tz73082bG89P4GR60filMDgHxHqdE0O+AWCl9ggJxmZxaAc7SxVgoCgQ8xg4Tk1XFmElnbLjMgxlKNBte5X2m8OljJrmXgwIyCqyxbO1RNdYvvLd+7tvMHKOfrPT4TnSADBAa23x7MRKz7mj3nc6OJNsmxU9e+o0Q+nzObq1xdNHfDwz/pCQLJQSDn3PN4umdtcLbniIcYRMZyrXxlG1vziYvKPxwkgMlkFxQc5QCkZZ6lf0sEnrsu6o8z8zfNdRQAZCxbKQiQYstV34peGMqq18XaPNFa9B0GY6AaZzM8b+kn1nZuefL2oEAnkdad0gFREAgiMLm0oMFzFr45FifIa1fDDG4teoqZd6ep/tOL1j30+bb1/3S4vh7f2naIiMBs5Y8bXHV+rI0FwDN8V45l+usLNkT/sj9c6gOAFTTHkxIMzvdeFgfrm6hMqm8MxekhTwmRD00hxxKtW4vuVTtWBl1X3bXllYNV/e9HkvTBmUVfASSOVJK0yXM/MstT//zk7cHM6UjkTq4T1CIxltHgKq/RVbK16ClPSRpN9LfjbOzdl97V/T+4J5fKUCkyqBVGO1eW1rUW3P8wFGeaADT7jjpSSX42/67oP/eG7erwa56pIe1d4/gGTHQw/+6P1JXrHxowjNt9R4lxEx85HGem6Kg7dt8RLLz2W1H10nWP3DJUTcqNriOVJPdwJUkaPHXduQXV+8JXOi+gUi7le0sOyFUfoZh/9yP/OpaavxJE2yupfizOzOaMueOSdQ/fPm/jT0e4Jj8hAvfW9DsvrCjd0Oy7awariQZYuEqIWJs3mGkpM6gDHXbR9zbr/A/TwnxGQMIwg1B3wAHdG7areRu6HxqsJluaC66yx0IBSgoHWvwXDkPF31vmzNnQ3TWa6ZuUoJEmz/EGKknsSXlloy/6ti8P2haX+/TJOOG0NkPjpyr1veHOlcFlvqOetswNmbEQRLboKjUc6z9v29j96Li8y/v/6qMtiefvc6SYqa01npIyTvT7Lt/U80TemrdxF8r45FgwyzhyuwC1ZsYCBMEMPbPoqcNj8dfmbez5Rm/Y7i8u98X9y0sLfE/+fYPrvPNIJU6KjvIs+A1t9EfnrI+eGr/fnLZUtu45DkPRG7ar+iLkqPEMivr7aVv44aKSIlJCNKXaAiDbUvDUSJz9ddvG7kc5bFdUikwU5Iqt1CvOdZWYqY2xAGSijWXiN+uyeCqXbdf8gC7aFB3MLP9lwVUCwNFQGIpT4zvy67tXl65aXO6LOQzctrt7th95c+R9I0n2QGvB82JtDEBnW6afvrTmplaUyzyVbP+kDqh7jMplu7jcp49bP3W1y1IUmaa4YXOz714xlmpNRNzoKTVYTZ6+vPj6au4JZF20UF9QWrYLi44CCKaWIcYSqwfGy+Lr8XvSUGD6u96wXUX9MBwE8urNj1YuXffwZ0aT9POeFBkBaHDdsxKrLyNMffPktEfU9bjvX1W6raXg3jxYSTXAwpFCpNqOZlbcTOU+jR1tPLk6k6JGgEws83nfYDGtDk0OylyKC+Fb/lIlzd70lKCJWcFbdE511tpSFBkENX1zTyAvXd+9eThLryOgfyzNnkpHeTszKIiOV43RmewEd68uvd+TsjezzNpacoSAEsKOptmfL9gUPT5ZtFBXfe5aVfplg+f8cSXNsoLjOJVM/+ryDd3vnDIMa++xY2XpYy2+u2UszTQDqiaSsELAMuPqS9Y98nw9zuu9y/eWLXIWYbZz9eZHKzVb+czvDDEo6Insrq8sOUsSPQgioS1DEcGRQlRTfeOCTdHjvWG7mmB8rbrcHy5tATA31RbMRHkViDfGc85UqvT5G3v+aThOvzuj4Cpm1gSQtsyNrutkxn5g/EUOKuWZ7PObn8lOZvxpOWBrV7skAkPZrzf57tvj1KRKEAquEmOJXjpvU89Pti1b5ExWbBwlwGo611OyNTOWCbUlC+P18feHjlOll/sM9wRSxsMrhuP01w2uo+qCLctsCDh3Kv4aJ/nn39mFia11hQXxBywDQpJs9Bw5HGdfbtvU8/fbli1yrt78zHG7xKBGgMzm6oKj8soSgCCAiQ9OdS9gwgWNHW08997HkyzjW7S1ie8oRWAuOkoyaPb4Re34151KNPWWHdDVVebcs/T9ONOve1KYgWq6vG1jz30nMh4AMH9WTSpH7+HjP+jBU06Ha7HddnfP9kqiv6wEHVRC8mCcPCvA9zPyQuv3phGa6k7Br5b/xawiuU1zN3XvGy+WONHf6gkCceXF9EJBqXnVTFsC2WbfVYPV5JZ5G3senI7YqU50v7z1+uYLZraed3754V34A98czcfLQSAX3r3l0NxN3fvqlx9PUVDx/AvN24lpTqJNPqsGi8wYSyovgzvG3Qw5KRLCUFxz7+PDdePfyjW531kdQFFkmEEnKjEn3wxjBhUbm14H8e6CowBmk0cSCWPpCABgmpcjjxJcbjiVp6kL/p2FwJndNi/d0Oy6/1DJNFoKLg6PJc8yVzseKf50rKt8atL6//qp5/mdq0qfeuVrN7/00h033dN/x82zx1+G+kM//xf1D1J/g8iBWQAAAABJRU5ErkJggg=="};
+const MONO={anthropic:"A",google:"G",openai:"O",xai:"X",deepseek:"D"};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tx(p,x,y,s,a={}){const e=el("text",Object.assign({x,y},a),p);e.textContent=s;return e}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild)}
+function logo(g,x,y,prov){if(LOGO_URL[prov]){el("image",{href:LOGO_URL[prov],x,y:y-9,width:18,height:18},g);return}
+ el("rect",{x,y:y-9,width:18,height:18,rx:4,fill:"#ebe8e1"},g);tx(g,x+9,y+4,MONO[prov],{"text-anchor":"middle",style:"font-size:10px;font-weight:600;fill:#6b6b6b"})}
+const tip=document.getElementById("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(t){tip.textContent=t.getAttribute("data-tip");tip.style.opacity=1;tip.style.left=(e.clientX+12)+"px";tip.style.top=(e.clientY+12)+"px"}else tip.style.opacity=0});
+
+/* pill bar: segments are end positions; largest drawn first so each segment shows as a band (reference style) */
+function pill(g,x,y,w,h,segs,max,track=true){
+ if(track)el("rect",{x,y,width:w,height:h,rx:h/2,fill:C.track},g);
+ segs.map((s,i)=>Object.assign({i},s)).sort((a,b)=>b.v-a.v||b.i-a.i).forEach(s=>{
+  const ww=Math.max(h,s.v/max*w);const r=el("rect",{x,y,width:ww,height:h,rx:h/2,fill:s.c,stroke:"#fff","stroke-width":1.5},g);if(s.tip)r.setAttribute("data-tip",s.tip)})}
+function cum(vals){let a=0;return vals.map(v=>a+=v)}
+
+/* pixel helpers */
+function sprite(g,rows,pal,s){const grp=el("g",{"shape-rendering":"crispEdges"},g);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch])el("rect",{x:i*s,y:j*s,width:s,height:s,fill:pal[ch]},grp)}));return grp}
+function pframe(g,x,y,w,h,fill,stroke=C.out,n=4){const d=`M${x+n},${y}H${x+w-n}V${y+n}H${x+w}V${y+h-n}H${x+w-n}V${y+h}H${x+n}V${y+h-n}H${x}V${y+n}H${x+n}Z`;return el("path",{d,fill,stroke,"stroke-width":2,"shape-rendering":"crispEdges"},g)}
+function marker(svg,id,color=C.out){let d=svg.querySelector("defs")||el("defs",{},svg);if(!svg.querySelector("#"+id)){const m=el("marker",{id,viewBox:"0 0 8 8",refX:7,refY:4,markerWidth:6,markerHeight:6,orient:"auto"},d);el("path",{d:"M0,0H3L8,4L3,8H0L5,4Z",fill:color,"shape-rendering":"crispEdges"},m)}return `url(#${id})`}
+function parrow(g,svg,x1,y1,x2,y2,attrs={}){return el("line",Object.assign({x1,y1,x2,y2,stroke:C.out,"stroke-width":2,"marker-end":marker(svg,"pa")},attrs),g)}
+function tile(g,x,y,label,fill=C.paper,w=44,h=36){const grp=el("g",{},g);const f=pframe(grp,x-w/2,y-h/2,w,h,fill);const t=tx(grp,x,y+4,label,{"text-anchor":"middle",class:"px",style:"font-size:11px"});return {grp,f,t}}
+function edge(g,svg,a,b,ra=24,rb=26,attrs={}){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);return parrow(g,svg,a[0]+dx/L*ra,a[1]+dy/L*ra,b[0]-dx/L*rb,b[1]-dy/L*rb,attrs)}
+
+
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
+function ground(g,x,y,w,p=5){const r=rng(11),cols=Math.ceil(w/p);const G1="#86c35a",G2="#62a23f",G3="#addb80",D1="#8b5e3a",D2="#6e4528",D3="#a8784e";
+ for(let c=0;c<cols;c++){const gx=x+c*p,gh=2+Math.floor(r()*2.3);
+  if(r()<.13){const th=1+Math.floor(r()*2);for(let k=1;k<=th;k++)el("rect",{x:gx,y:y-k*p,width:p,height:p,fill:k==th?G3:G1},g)}
+  for(let j=0;j<7;j++){let f;if(j<gh)f=j==0?G3:(r()<.5?G1:G2);else{const v=r();f=v<.2?D3:v<.55?D2:D1}el("rect",{x:gx,y:y+j*p,width:p,height:p,fill:f},g)}}}
+function ladder(g,x,top,bot,w,rungYs,p=5){const r=rng(5),L="#c49a62",M="#a47b48",D="#7a5530",DD="#5c3d22";
+ const rail=rx=>{for(let y=top;y<bot;y+=p)for(let k=0;k<3;k++){const v=r();const f=k==0?(v<.6?L:M):k==1?(v<.5?M:L):(v<.6?D:DD);el("rect",{x:rx+k*p,y,width:p,height:p,fill:f},g)}};
+ rail(x);rail(x+w-3*p);
+ rungYs.forEach(ry=>{for(let xx=x+3*p;xx<x+w-3*p;xx+=p)for(let k=0;k<3;k++){const v=r();const f=k==0?(v<.7?L:M):k==1?(v<.6?M:L):(v<.6?D:DD);el("rect",{x:xx,y:ry-8+k*p,width:p,height:p,fill:f},g)}})}
+/* original pixel robot ("the model") */
+const BOT_PAL={k:"#4a4741",g:"#ece7dd",h:"#cfc7b8",s:"#3f5582",e:"#cfe0f2",m:"#a9c4e4",r:"#e2a597"};
+const BOT_A=[".....rr.....",".....kk.....","..kkkkkkkk..",".kggggggggk.",".kgssssssgk.",".kgsessesgk.",".kgssssssgk.",".kgssmmssgk.",".kggggggggk.","..kkkkkkkk..","k.kggggggk.k","kkgghhhhggkk",".kggggggggk.","..kkk..kkk..","..kk....kk.."];
+const BOT_B=BOT_A.slice(0,13).concat(["..kkk...kk..","...kk...kk.."]);
+const BOT_UP=BOT_A.slice(0,10).concat(["kkkggggggkkk","k.gghhhhgg.k",".kggggggggk.","..kkk..kkk..","..kk....kk.."]);
+const PAPER=["kkkkkk..","kwwwwkk.","kwkkwwwk","kwwwwwwk","kwkkkkwk","kwwwwwwk","kwkkkwwk","kkkkkkkk"];
+const MAG=[".kkkk...","kllllk..","kllllk..","kllllk..",".kkkkh..",".....hh.","......hh",".......h"];
+const SCI=["k.....k.",".k...k..","..k.k...","...k....","..k.k...","rr...rr.","r.r.r.r.","rr...rr."];
+const PIX_PAL={k:"#4a4741",w:"#fbfaf6",l:"#cfe0f2",h:"#8f6f4c",r:"#e2a597"};
+
+/* animation loop: plays while visible, respects reduced motion */
+const ANIM={};
+function animate(id,T,draw,hold=0){const svg=document.getElementById(id);const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let vis=false,start=null,raf;
+ function tick(ts){if(start===null)start=ts;const t=(ts-start)/1000;draw(Math.min(t%(T+hold),T));if(vis)raf=requestAnimationFrame(tick)}
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;cancelAnimationFrame(raf);if(vis&&!reduce){raf=requestAnimationFrame(tick)}}).observe(svg);
+ ANIM[id]=()=>{start=null};draw(reduce?T:0)}
+document.querySelectorAll(".replay").forEach(b=>b.onclick=()=>ANIM[b.dataset.for]&&ANIM[b.dataset.for]());
+const lerp=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t));
+
+/* data */
+const N=[3160,3160,3792];
+const M=[["Claude Opus 5.5","anthropic",97.20,97.41,99.53,95.09],["Gemini Argon","google",95.67,97.41,94.97,94.80],["GPT-5.5","openai",95.09,97.78,96.64,91.17],["GPT-6.1 Sol","openai",94.36,97.22,96.99,89.79],["Grok 4.20","xai",93.26,96.77,94.46,89.32],["Claude Opus 4.8","anthropic",91.39,92.88,94.46,87.59],["Claude Sonnet 4.6","anthropic",91.09,97.31,84.78,91.16],["DeepSeek V3.2","deepseek",90.91,97.15,92.75,83.99],["Gemini 2.5 Flash","google",85.43,96.70,83.26,77.85],["GPT-5.4 Nano","openai",54.80,54.34,58.14,52.40]];
+const X0=200,BW=360,BH=14,RH=34,LX=X0+BW+14;
+function rowLabel(g,y,name,prov,dim){if(prov){logo(g,0,y,prov);tx(g,26,y+4,name,{class:"lab",style:dim?"fill:#9a9a9a":""})}else tx(g,0,y+4,name,{class:"lab"})}
+function sep(g,y){el("line",{x1:0,x2:720,y1:y,y2:y,stroke:C.grid},g)}
+
+/* 1.1 intro: Simpson's paradox in three steps */
+(function(){const s=document.getElementById("fig-intro"),cap=document.getElementById("intro-cap"),ctl=document.getElementById("intro-ctl");
+ const EASY="#e3cd8e",HARD="#a9844f",PLAIN="#b9b4a8";
+ /* 200 tasks per group. raw mix: with = 160 easy / 40 hard, without = 40 / 160. adjusted mix: 100 / 100 */
+ const G={with:{rate:[.85,.30],raw:[160,40]},without:{rate:[.90,.40],raw:[40,160]}};
+ const CAP=["<b>Fig. 1.1 · Step 1, raw numbers.</b> Each square is one task, 200 per group; filled means finished. 74% of assistant users finished, against 50% of non-users. Read naively, the assistant adds 24 points.",
+ "<b>Fig. 1.1 · Step 2, split by difficulty.</b> Light squares are easy tasks, dark squares hard ones. Assistant users picked mostly easy tasks. Within each difficulty level they finish less often: 85% vs 90% on easy tasks, 30% vs 40% on hard ones.",
+ "<b>Fig. 1.1 · Step 3, adjust for difficulty.</b> Cut the arrow from difficulty to assistant use and give both groups the same 50/50 mix (backdoor adjustment). Now 57.5% vs 65%: the assistant lowers completion by 7.5 points. The raw +24 came from which tasks people chose. This reversal is Simpson's paradox."];
+ /* graph */
+ const n={Z:[110,58],X:[40,170],Y:[180,170]};
+ const gz=el("g",{},s);const eZX=edge(gz,s,n.Z,n.X),eZY=edge(gz,s,n.Z,n.Y);edge(s,s,n.X,n.Y);
+ const tz=tile(gz,...n.Z,"Z",C.sand);tile(s,...n.X,"X");tile(s,...n.Y,"Y");
+ tx(gz,110,30,"Difficulty",{"text-anchor":"middle"});tx(s,40,206,"Assistant",{"text-anchor":"middle"});tx(s,180,206,"Finished",{"text-anchor":"middle"});
+ const sci=el("g",{opacity:0,transform:`translate(${(n.Z[0]+n.X[0])/2-34},${(n.Z[1]+n.X[1])/2-14})`},s);sprite(sci,SCI,PIX_PAL,3);
+ /* grids: 20 x 10 cells */
+ const GX=238,cs=6,cg=1,grids={};
+ [["with","With assistant",14],["without","Without assistant",128]].forEach(([k,lab,y])=>{tx(s,GX,y,lab,{class:"lab",style:"font-size:12px;font-weight:600"});
+  const g=el("g",{"shape-rendering":"crispEdges"},s);const cells=[];
+  for(let i=0;i<200;i++){const c=Math.floor(i/10),r=i%10;cells.push(el("rect",{x:GX+c*(cs+cg)+.5,y:y+8+r*(cs+cg)+.5,width:cs-1,height:cs-1,"stroke-width":1,style:"transition:fill .45s,stroke .45s"},g))}
+  grids[k]={cells,pct:tx(s,GX+141,y+44,"",{class:"val",style:"font-size:13px;font-weight:600"})}});
+ const ly=236;[[EASY,"easy"],[HARD,"hard"]].forEach(([c,l],i)=>{el("rect",{x:GX+i*58,y:ly,width:9,height:9,fill:c,stroke:C.out,"stroke-width":1},s);tx(s,GX+i*58+14,ly+9,l)});
+ el("rect",{x:GX+116,y:ly,width:9,height:9,fill:PLAIN},s);tx(s,GX+130,ly+9,"finished");el("rect",{x:GX+190,y:ly+.5,width:8,height:8,fill:"#fff",stroke:PLAIN},s);tx(s,GX+204,ly+9,"not");
+ /* right panel */
+ const RX=460,rp=el("g",{},s);
+ function fillGrid(k,mix,colored){const g=G[k];let i=0;
+  [0,1].forEach(d=>{const total=mix[d],done=Math.round(total*g.rate[d]);for(let j=0;j<total;j++,i++){const c=colored?(d?HARD:EASY):PLAIN;const on=j<done;const e=grids[k].cells[i];e.style.fill=on?c:"#fff";e.style.stroke=on?(colored?C.out:c):c;e.setAttribute("stroke-opacity",on&&colored?.35:1)}});
+  const done=Math.round(mix[0]*g.rate[0])+Math.round(mix[1]*g.rate[1]);return done/2}
+ function row(y,label,a,b){tx(rp,RX,y,label);pill(rp,RX,y+8,128,BH,[{v:a,c:C.pub,tip:`without: ${a}%`},{v:b,c:C.neu,tip:`with: ${b}%`}],100);
+  tx(rp,RX+138,y+19,`${a}% → ${b}%`,{class:"val"});const d=b-a;tx(rp,RX+222,y+19,(d>0?"+":"−")+Math.abs(d),{class:"val",style:"font-weight:600;fill:"+(d>0?"#4a7a52":"#b5654f")})}
+ function show(st){[...ctl.children].forEach((b,i)=>b.classList.toggle("on",i==st));cap.innerHTML=CAP[st];clear(rp);
+  gz.setAttribute("opacity",st==0?.12:1);eZX.setAttribute("stroke-dasharray",st==2?"4 4":"");eZX.setAttribute("opacity",st==2?.35:1);eZX.setAttribute("marker-end",st==2?"":marker(s,"pa"));sci.setAttribute("opacity",st==2?1:0);
+  const mixW=st==2?[100,100]:G.with.raw,mixO=st==2?[100,100]:G.without.raw;
+  const pw=fillGrid("with",mixW,st>0),po=fillGrid("without",mixO,st>0);grids.with.pct.textContent=pw+"%";grids.without.pct.textContent=po+"%";
+  tx(rp,RX,14,st==2?"Same 50/50 difficulty mix":"Completion rate, without → with",{class:"lab",style:"font-weight:600"});
+  if(st==0)row(46,"All tasks",50,74);
+  if(st==1){row(46,"Easy tasks",90,85);row(92,"Hard tasks",40,30)}
+  if(st==2)row(46,"All tasks, reweighted",65,57.5);
+  const head=st==0?["+24 pts","assistant looks helpful","#4a7a52"]:st==1?["worse in both","than without it","#b5654f"]:["−7.5 pts","true effect of the assistant","#b5654f"];
+  pframe(rp,RX,150,260,72,"#fff");tx(rp,RX+16,184,head[0],{style:`font:600 24px var(--pixel);fill:${head[2]}`});tx(rp,RX+16,206,head[1])}
+ [...ctl.children].forEach((b,i)=>{b.onclick=()=>show(i);b.onmouseenter=()=>show(i)});show(0)})();
+
+/* 2.1 ladder animation */
+(function(){const s=document.getElementById("fig-ladder");const RY=[250,170,90],G=300,LX0=70,LW=85;
+ const px=el("g",{"shape-rendering":"crispEdges"},s);
+ ladder(px,LX0,20,G,LW,RY);ground(px,0,G,720);
+ const cards=[];const Q=[["Rung 1 · Seeing","Association","Do assistant users finish more tasks?","P(Y | X)"],["Rung 2 · Doing","Intervention","If everyone used the assistant, would more tasks finish?","P(Y | do(X))"],["Rung 3 · Imagining","Counterfactual","Would this failed task have worked with the assistant?","P(Y_x | x′, y′)"]];
+ Q.forEach((q,i)=>{const y=RY[i]-34;const g=el("g",{},s);pframe(g,190,y,520,64,"#fff");el("rect",{x:191,y:y+4,width:8,height:56,fill:C.r[i],"shape-rendering":"crispEdges"},g);
+  tx(g,212,y+20,q[0],{class:"px",style:"font-size:11px"});tx(g,372,y+20,`${q[1]} · ${N[i].toLocaleString()} questions`);
+  tx(g,212,y+40,"“"+q[2]+"”",{class:"lab",style:"font-family:Georgia,serif;font-style:italic"});tx(g,212,y+56,q[3],{style:"font-family:Georgia,serif"});
+  el("path",{d:`M${178},${RY[i]-7}L${189},${RY[i]}L${178},${RY[i]+7}Z`,fill:C.r[i],stroke:C.out,"stroke-width":1.5},g);cards.push(g)});
+ const bot=el("g",{},s);const fa=sprite(bot,BOT_A,BOT_PAL,4),fb=sprite(bot,BOT_B,BOT_PAL,4),fu=sprite(bot,BOT_UP,BOT_PAL,4);
+ const flag=el("g",{opacity:0},s);el("rect",{x:LX0+LW/2-1,y:4,width:3,height:22,fill:C.out,"shape-rendering":"crispEdges"},flag);el("rect",{x:LX0+LW/2+2,y:4,width:16,height:10,fill:C.inv,"shape-rendering":"crispEdges"},flag);
+ const T=10;const F=RY.map(y=>y-8);const keys=[[0,G],[1,G],[2,F[0]],[3.5,F[0]],[4.5,F[1]],[6,F[1]],[7,F[2]],[10,F[2]]];
+ animate("fig-ladder",T,t=>{let foot=G,climbing=false;for(let k=0;k<keys.length-1;k++){const[a,ya]=keys[k],[b,yb]=keys[k+1];if(t>=a&&t<=b){foot=lerp(ya,yb,(t-a)/(b-a));climbing=ya!=yb;break}}
+  bot.setAttribute("transform",`translate(${LX0+Math.round(LW/2)-24},${Math.round(foot-60)})`);
+  const step=Math.floor(t/0.18)%2;fa.style.display=(!climbing&&t<7)||(climbing&&step==0)?"":"none";fb.style.display=climbing&&step==1?"":"none";fu.style.display=t>=7?"":"none";
+  if(t>=7)fa.style.display="none";
+  const active=t<2?-1:t<4.5?0:t<7?1:2;cards.forEach((c,i)=>c.setAttribute("opacity",t>=7.6?1:(i<=active?(i==active?1:.55):.25)));
+  flag.setAttribute("opacity",t>=7.3?1:0)},0.6);})();
+
+/* 2.2 waffle */
+(function(){const s=document.getElementById("fig-waffle");const per=40,sz=9.5,gap=1.6;let k=0;
+ const g=el("g",{"shape-rendering":"crispEdges"},s);
+ N.forEach((n,ri)=>{const cnt=Math.round(n/per);for(let i=0;i<cnt;i++,k++){const c=Math.floor(k/4),r=k%4;el("rect",{x:c*(sz+gap),y:r*(sz+gap),width:sz,height:sz,fill:C.r[ri],"data-tip":`Rung ${ri+1}: ${n.toLocaleString()} questions`},g)}});
+ let x=0;N.forEach((n,i)=>{const w=Math.round(n/per)/4*(sz+gap);tx(s,x,64,`Rung ${i+1}`,{class:"px"});tx(s,x,80,n.toLocaleString()+" questions");x+=w});
+ pill(s,0,96,716,BH,[{v:5056,c:C.neu,tip:"5,056 yes"},{v:10112,c:C.pub,tip:"5,056 no"}],10112,false);
+ tx(s,0,126,"5,056 yes");tx(s,716,126,"5,056 no",{"text-anchor":"end"});})();
+
+/* 2.1 stepper */
+(function(){const steps=[["Extract the graph","Read the story and draw what causes what.","Difficulty → Assistant, Difficulty → Completion, Assistant → Completion.",""],["Identify the type","Which rung, which quantity?","“If everyone used the assistant…” is an intervention: average treatment effect (rung 2).",""],["Write the formula","Translate the question into math.","","ATE = E[Y | do(X=1)] − E[Y | do(X=0)]"],["List the givens","Pull the numbers from the text.","P(easy) = 0.5 · with: 85% easy, 30% hard · without: 90% easy, 40% hard.",""],["Choose the estimand","Z is a confounder, so use backdoor adjustment.","","E[Y | do(X=x)] = Σ<sub>z</sub> P(Y | X=x, z) · P(z)"],["Calculate","Plug in and decide.","With: 0.5·0.85 + 0.5·0.30 = 0.575. Without: 0.5·0.90 + 0.5·0.40 = 0.65.","ATE = −0.075 &lt; 0 → <b>No</b>"]];
+ const box=document.getElementById("steps"),txt=document.getElementById("step-text"),g=document.getElementById("step-graph");
+ steps.forEach((s,i)=>{const b=document.createElement("button");b.className="step";b.innerHTML=`<b>${i+1}</b>${s[0]}`;b.onclick=()=>show(i);box.appendChild(b)});
+ function graph(i){clear(g);const n={Z:[120,30],X:[40,135],Y:[200,135]};
+  [["Z","X"],["Z","Y"],["X","Y"]].forEach(([a,b])=>edge(g,g,n[a],n[b],24,26,(i==4&&a=="Z")?{stroke:C.r[2],"stroke-width":3}:{}));
+  tile(g,...n.Z,"Z",i==4?C.sand:C.paper);tile(g,...n.X,"X",i==5?C.r[0]:C.paper);tile(g,...n.Y,"Y",i==5?C.r[0]:C.paper);
+  if(i==5)tx(g,120,172,"ATE = −0.075",{"text-anchor":"middle",class:"px",style:"font-size:12px"})}
+ function show(i){[...box.children].forEach((b,j)=>b.classList.toggle("on",j==i));const s=steps[i];
+  txt.innerHTML=`<div style="font:10px var(--pixel);color:#9a9a9a">Step ${i+1} of 6</div><h3 style="margin:2px 0 4px">${s[0]}</h3><div style="color:#6b6b6b;font-size:15px">${s[1]}</div>${s[2]?`<div style="margin-top:8px;font-size:15px">${s[2]}</div>`:""}${s[3]?`<div class="math">${s[3]}</div>`:""}`;graph(i)}
+ show(0);})();
+
+/* 2.3 counterfactual: plays on hover, caption follows the hovered step */
+(function(){const s=document.getElementById("fig-cf"),cap=document.getElementById("cf-cap"),DEF=cap.innerHTML,P=[];
+ const titles=["1 · Abduction","2 · Action","3 · Prediction"];
+ const CAP=["<b>Fig. 2.3 · Step 1, abduction.</b> We saw that this task had no assistant (X=0) and failed (Y=0). Use that to update what we believe about the hidden background factor U.",
+ "<b>Fig. 2.3 · Step 2, action.</b> Cut the arrow from U into X and set X = 1 by hand, as if the assistant had been used. U keeps the belief from step 1.",
+ "<b>Fig. 2.3 · Step 3, prediction.</b> Run the changed world forward with the updated U. The value of Y under X = 1 answers the counterfactual question."];
+ titles.forEach((ti,i)=>{const ox=i*246;const g=el("g",{style:"cursor:pointer"},s);pframe(g,ox,0,228,200,"#fff");tx(g,ox+14,24,ti,{class:"px",style:"font-size:12px"});
+  const n={U:[ox+114,74],X:[ox+54,160],Y:[ox+174,160]};
+  const eUX=edge(g,s,n.U,n.X);edge(g,s,n.U,n.Y);edge(g,s,n.X,n.Y,26,26);
+  const U=tile(g,...n.U,"U?"),X=tile(g,...n.X,"X=0",C.pub),Y=tile(g,...n.Y,"Y=0",C.pub);
+  const tool=el("g",{opacity:0},g);if(i==0)sprite(tool,MAG,PIX_PAL,3);if(i==1)sprite(tool,SCI,PIX_PAL,3);
+  const pulse=el("rect",{x:0,y:0,width:8,height:8,fill:C.r[2],opacity:0,"shape-rendering":"crispEdges"},g);
+  el("rect",{x:ox,y:0,width:228,height:200,fill:"transparent"},g);
+  P.push({g,n,eUX,U,X,Y,tool,pulse})});
+ function setTile(t,label,fill){t.t.textContent=label;t.f.setAttribute("fill",fill)}
+ function render(t,act){
+  P.forEach((p,i)=>{p.g.setAttribute("opacity",act<0||i==act?1:.35);
+   const uDone=i>0||t>2.6,cut=i>1||(i==1&&t>5.6),xSet=i>1||(i==1&&t>6.2),yDone=i==2&&t>10;
+   setTile(p.U,uDone?"U*":"U?",uDone?C.sand:C.paper);setTile(p.X,xSet?"X=1":"X=0",xSet?C.r[0]:C.pub);
+   setTile(p.Y,i==0?"Y=0":(yDone?"Y₁":"Y=?"),i==0?C.pub:(yDone?C.r[1]:C.paper));
+   p.eUX.setAttribute("stroke-dasharray",cut?"4 4":"");p.eUX.setAttribute("opacity",cut?.35:1);p.eUX.setAttribute("marker-end",cut?"":marker(s,"pa"));
+   p.tool.setAttribute("opacity",0);p.pulse.setAttribute("opacity",0)});
+  if(act<0)return;const p0=P[0],p1=P[1],p2=P[2];
+  if(act==0&&t<2.8){const k=t/2.8;const x=k<.5?lerp(p0.n.X[0],p0.n.Y[0],k*2)-12:lerp(p0.n.Y[0],p0.n.U[0],(k-.5)*2)-12;const y=k<.5?p0.n.X[1]-46:lerp(p0.n.Y[1]-46,p0.n.U[1]-46,(k-.5)*2);p0.tool.setAttribute("transform",`translate(${x},${y})`);p0.tool.setAttribute("opacity",1)}
+  if(act==1&&t<6){const mx=(p1.n.U[0]+p1.n.X[0])/2,my=(p1.n.U[1]+p1.n.X[1])/2;const k=(t-4)/1.5;p1.tool.setAttribute("transform",`translate(${lerp(mx-60,mx-28,k)},${my-12})`);p1.tool.setAttribute("opacity",1)}
+  if(act==2&&t<10){const k=(t-8)/2;p2.pulse.setAttribute("x",lerp(p2.n.X[0]+22,p2.n.Y[0]-30,k));p2.pulse.setAttribute("y",p2.n.Y[1]-4);p2.pulse.setAttribute("opacity",1)}}
+ let raf,st,act=-1;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function play(i){act=i;cap.innerHTML=CAP[i];cancelAnimationFrame(raf);st=null;if(reduce){render(i*4+3.99,i);return}
+  const tick=ts=>{if(st===null)st=ts;const l=((ts-st)/1000)%4.8;render(i*4+Math.min(l,3.99),i);raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+ function stop(){cancelAnimationFrame(raf);act=-1;cap.innerHTML=DEF;render(11.99,-1)}
+ const touch=matchMedia("(hover: none)").matches;
+ P.forEach((p,i)=>{p.g.addEventListener("mouseenter",()=>{if(!touch)play(i)});p.g.addEventListener("mouseleave",()=>{if(!touch)stop()});p.g.addEventListener("click",()=>{if(touch)act==i?stop():play(i)})});
+ render(11.99,-1)})();
+
+/* 3.1 scoring pipeline animation */
+(function(){const s=document.getElementById("fig-pipe");const cy=96,W=104,H=76;const SX=[0,134,268,402];
+ const names=[["Question","story + yes/no"],["Model reasons","not graded"],["Parse answer","final yes / no"],["Compare","vs answer key"]];
+ SX.forEach((x,i)=>{pframe(s,x,cy-H/2,W,H,i==1?"#f3f1ec":"#fff");tx(s,x+W/2,cy+22,names[i][0],{"text-anchor":"middle",class:"lab",style:"font-weight:600;font-size:12px"});tx(s,x+W/2,cy+34,names[i][1],{"text-anchor":"middle",style:"font-size:10.5px"});
+  if(i<3)parrow(s,s,x+W+4,cy,SX[i+1]-6,cy)});
+ const q=el("g",{transform:`translate(${SX[0]+W/2-12},${cy-32})`},s);sprite(q,PAPER,PIX_PAL,3);
+ const bot=el("g",{transform:`translate(${SX[1]+W/2-18},${cy-36})`},s);sprite(bot,BOT_A.slice(0,10),BOT_PAL,3);
+ const dots=tx(s,SX[1]+W/2+22,cy-30,"",{class:"px"});
+ const stamp=tx(s,SX[2]+W/2,cy-8,"Y / N",{"text-anchor":"middle",class:"px",style:"font-size:15px"});
+ const key=tx(s,SX[3]+W/2,cy-8,"= ?",{"text-anchor":"middle",class:"px",style:"font-size:15px"});
+ const BX=560,BWd=160,BY=[22,92,162],cols=[C.ok,C.wrong,C.inv],bl=["Correct","Wrong","Invalid → wrong"],cnt=[];
+ BY.forEach((y,i)=>{pframe(s,BX,y,BWd,50,"#fff");el("rect",{x:BX+2,y:y+4,width:8,height:42,fill:cols[i],"shape-rendering":"crispEdges"},s);tx(s,BX+20,y+22,bl[i],{class:"lab",style:"font-size:12px"});cnt.push(tx(s,BX+20,y+40,"0",{class:"px",style:"font-size:13px"}))});
+ const ex=SX[3]+W+2;BY.forEach(y=>el("path",{d:`M${ex},${cy} C${ex+24},${cy} ${ex+18},${y+25} ${BX-8},${y+25}`,fill:"none",stroke:C.out,"stroke-width":1.5,"marker-end":marker(s,"pa")},s));
+ const acc=tx(s,0,232,"",{class:"lab",style:"font-family:Georgia,serif;font-size:14px"});
+ const tok=el("g",{},s);const tokS=sprite(tok,PAPER,PIX_PAL,2);const tokFill=el("rect",{x:2,y:2,width:12,height:12,fill:"none"},tok);
+ const OUT=[0,0,1,0,0,0,2,0,0,0,1,0],PARSE={0:"YES",1:"NO",2:"···"},D=1.3,T=OUT.length*D;
+ animate("fig-pipe",T,t=>{const i=Math.min(Math.floor(t/D),OUT.length),l=t-i*D;let c=[0,0,0];
+  for(let j=0;j<i;j++)c[OUT[j]]++;
+  if(i<OUT.length){const o=OUT[i];let x,y;
+   if(l<.85){x=lerp(SX[0]+W/2,SX[3]+W/2,l/.85);y=cy-56}else{const k=(l-.85)/.3;x=lerp(SX[3]+W/2,BX+BWd-30,k);y=lerp(cy-56,BY[o]+17,k)}
+   tok.setAttribute("transform",`translate(${x-8},${y})`);tok.setAttribute("opacity",l<1.15?1:0);if(l>=1.15)c[o]++;
+   const atM=x>SX[1]&&x<SX[1]+W;dots.textContent=atM?".".repeat(1+Math.floor(t*6)%3):"";
+   stamp.textContent=x>SX[2]+W/2?PARSE[o]:"Y / N";stamp.setAttribute("style","font-size:15px;fill:"+(x>SX[2]+W/2&&o==2?"#b5654f":"#2b2b2b"));
+   key.textContent=x>SX[3]+W/2?(o==0?"= ✓":"≠"):"= ?";}
+  else{tok.setAttribute("opacity",0);dots.textContent="";}
+  cnt.forEach((e,k)=>e.textContent=c[k]);const n=c[0]+c[1]+c[2];
+  acc.textContent=`Accuracy = correct ÷ evaluated = ${c[0]} ÷ ${n}`+(n?` = ${Math.round(c[0]/n*100)}%`:"")},1.5);})();
+
+/* 3.2 weight + 3.3 invalid */
+(function(){const g=document.getElementById("fig-weight");const acc=[96.70,83.26,77.85];
+ pill(g,0,8,716,24,cum(N).map((v,i)=>({v,c:C.r[i],tip:`Rung ${i+1}: ${(N[i]/10112*100).toFixed(1)}% of questions, accuracy ${acc[i]}%`})),10112,false);
+ let x=0;N.forEach((n,i)=>{const w=n/10112*716;tx(g,x+12,52,`Rung ${i+1} · ${(n/10112*100).toFixed(1)}% of questions`,{});tx(g,x+12,68,`accuracy ${acc[i].toFixed(2)}%`,{class:"val"});x+=w});
+ tx(g,0,106,"Plain average of rungs");tx(g,190,106,"(96.70 + 83.26 + 77.85) ÷ 3 = 85.94%",{class:"lab"});
+ tx(g,0,132,"Overall (each question once)");tx(g,190,132,"85.43%",{class:"lab",style:"font-weight:600"});
+ const v=document.getElementById("fig-invalid");
+ [["All 10,112",[9674,263,175],"95.67%"],["Valid only 9,937",[9674,263],"97.35%"]].forEach((r,i)=>{const y=i*44+16;rowLabel(v,y,r[0]);
+  pill(v,150,y-7,430,BH,cum(r[1]).map((c,j)=>({v:c,c:[C.ok,C.wrong,C.inv][j],tip:`${["Correct","Wrong","Invalid"][j]}: ${r[1][j].toLocaleString()}`})),10112);
+  tx(v,594,y+4,r[2],{class:"val",style:"font-weight:600;font-size:13px"})});})();
+
+/* 4.1 overall */
+(function(){const s=document.getElementById("fig-overall");const rows=M.map(m=>[m[0],m[1],m[2],false]).concat([["GPT-4 + CausalCoT (2023)","openai",70.40,true],["GPT-4 (2023)","openai",62.03,true]]);
+ rows.forEach((r,i)=>{const y=i*RH+18;if(i)sep(s,y-RH/2);rowLabel(s,y,r[0],r[1],r[3]);pill(s,X0,y-BH/2,BW,BH,[{v:r[2],c:r[3]?C.wrong:C.neu,tip:`${r[0]}: ${r[2].toFixed(2)}%`}],100);
+  tx(s,LX,y+4,r[2].toFixed(2)+"%",{class:"val",style:r[3]?"fill:#9a9a9a":""})});
+ const cx=X0+BW/2;el("line",{x1:cx,x2:cx,y1:4,y2:rows.length*RH,stroke:C.ink,"stroke-dasharray":"3 3",opacity:.5},s);tx(s,cx,rows.length*RH+14,"50% · random guessing",{"text-anchor":"middle",style:"font-size:11px"});
+ s.setAttribute("viewBox",`0 0 720 ${rows.length*RH+20}`);})();
+
+/* 4.2 error budget */
+(function(){const s=document.getElementById("fig-budget");const rows=M.slice(0,9).map(m=>[m[0],m[1],...[3,4,5].map((k,j)=>Math.round((100-m[k])/100*N[j]))]);
+ rows.forEach((r,i)=>{const y=i*RH+18;if(i)sep(s,y-RH/2);rowLabel(s,y,r[0],r[1]);const e=[r[2],r[3],r[4]],tot=e[0]+e[1]+e[2];
+  pill(s,X0,y-BH/2,BW,BH,cum(e).map((v,j)=>({v,c:C.r[j],tip:`${r[0]} · rung ${j+1}: ${e[j]} wrong (${Math.round(e[j]/tot*100)}% of its errors)`})),1500);
+  tx(s,LX,y+4,`${e[0]} + ${e[1]} + ${e[2]} = ${tot.toLocaleString()}`,{class:"val"})});
+ tx(s,X0,rows.length*RH+8,"0");tx(s,X0+BW,rows.length*RH+8,"1,500 wrong",{"text-anchor":"end"});
+ s.setAttribute("viewBox",`0 0 720 ${rows.length*RH+12}`);})();
+
+/* 4.3 per-rung layered bars (reference style) */
+(function(){const s=document.getElementById("fig-rungs");const rows=M.slice(0,9);
+ rows.forEach((r,i)=>{const y=i*RH+18;if(i)sep(s,y-RH/2);rowLabel(s,y,r[0],r[1]);
+  pill(s,X0,y-BH/2,BW,BH,[3,4,5].map((k,j)=>({v:r[k],c:C.r[j],tip:`${r[0]} · rung ${j+1}: ${r[k].toFixed(2)}%`})),100);
+  tx(s,LX,y+4,`${r[3].toFixed(1)}% → ${r[4].toFixed(1)}% → ${r[5].toFixed(1)}%`,{class:"val",style:r[0]=="Claude Sonnet 4.6"?"font-weight:600":""})});
+ s.setAttribute("viewBox",`0 0 720 ${rows.length*RH}`);
+ document.getElementById("tbl1").innerHTML="<table><tr><th>Model</th><th>Overall</th><th>Rung 1</th><th>Rung 2</th><th>Rung 3</th></tr>"+M.map(m=>`<tr><td>${m[0]}</td><td>${m[2].toFixed(2)}</td><td>${m[3].toFixed(2)}</td><td>${m[4].toFixed(2)}</td><td>${m[5].toFixed(2)}</td></tr>`).join("")+"</table>";})();
+
+/* 5.1 public -> new */
+(function(){const s=document.getElementById("fig-slope");[["GPT-5.5","openai",95.09,92.87],["Claude Opus 4.8","anthropic",91.39,90.00]].forEach((r,i)=>{const y=i*RH+18;if(i)sep(s,y-RH/2);rowLabel(s,y,r[0],r[1]);
+ pill(s,X0,y-BH/2,BW,BH,[{v:r[2],c:C.pub,tip:`Public test: ${r[2]}%`},{v:r[3],c:C.neu,tip:`New batch: ${r[3]}%`}],100);
+ tx(s,LX,y+4,`${r[2].toFixed(2)}% → ${r[3].toFixed(2)}%  (${(r[3]-r[2]).toFixed(2)})`,{class:"val"})});s.setAttribute("viewBox","0 0 720 70");})();
+
+/* 5.2 gap by rung */
+(function(){const s=document.getElementById("fig-gap");[[94.06,93.66],[92.39,90.17],[92.21,86.77]].forEach((r,i)=>{const y=i*RH+18;if(i)sep(s,y-RH/2);
+ el("rect",{x:0,y:y-7,width:14,height:14,rx:7,fill:C.r[i]},s);tx(s,22,y+4,`Rung ${i+1}`,{class:"lab"});
+ pill(s,X0,y-BH/2,BW,BH,[{v:r[0],c:C.gpt,tip:`GPT-5.5: ${r[0]}%`},{v:r[1],c:C.opus,tip:`Opus 4.8: ${r[1]}%`}],100);
+ tx(s,LX,y+4,`${r[1].toFixed(2)}% · ${r[0].toFixed(2)}%`,{class:"val"});tx(s,LX+112,y+4,`+${(r[0]-r[1]).toFixed(2)} pts`,{class:"val",style:"font-weight:600"})});s.setAttribute("viewBox","0 0 720 104");})();
+
+/* 6.1 question types */
+(function(){const s=document.getElementById("fig-types");const d=[["Average treatment effect",96.55,93.63],["Backdoor adjustment",100,100],["Collider bias",54.21,58.11],["Correlation",91.47,91.21],["Deterministic counterfactual",95.51,93.90],["Effect on the treated",94.55,89.21],["Explaining away",95.17,91.72],["Marginal probability",96.58,96.31],["Natural direct effect",92.41,89.87],["Natural indirect effect",82.62,75.29]].sort((a,b)=>Math.min(b[1],b[2])-Math.min(a[1],a[2]));
+ d.forEach((r,i)=>{const y=i*RH+18;if(r[0]=="Collider bias")el("rect",{x:-8,y:y-RH/2+2,width:736,height:RH-4,rx:8,fill:"#f6efdc"},s);else if(i)sep(s,y-RH/2);
+  tx(s,0,y+4,r[0],{class:"lab"});pill(s,X0,y-BH/2,BW,BH,[{v:r[1],c:C.gpt,tip:`GPT-5.5: ${r[1].toFixed(2)}%`},{v:r[2],c:C.opus,tip:`Opus 4.8: ${r[2].toFixed(2)}%`}],100);
+  tx(s,LX,y+4,`GPT ${r[1].toFixed(1)} · Opus ${r[2].toFixed(1)}`,{class:"val"})});
+ const cx=X0+BW/2;el("line",{x1:cx,x2:cx,y1:4,y2:d.length*RH,stroke:C.ink,"stroke-dasharray":"3 3",opacity:.5},s);tx(s,cx,d.length*RH+14,"50% · chance",{"text-anchor":"middle",style:"font-size:11px"});
+ s.setAttribute("viewBox",`0 0 720 ${d.length*RH+20}`);})();
+
+/* 6.2 collider sim (pixel points) */
+(function(){const s=document.getElementById("fig-collider");let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const pts=[];for(let i=0;i<320;i++){const a=rnd()*100,g=rnd()*100;pts.push([a,g,a+g>120])}
+ function corr(p){const n=p.length,ma=p.reduce((s,q)=>s+q[0],0)/n,mg=p.reduce((s,q)=>s+q[1],0)/n;let c=0,va=0,vg=0;p.forEach(q=>{c+=(q[0]-ma)*(q[1]-mg);va+=(q[0]-ma)**2;vg+=(q[1]-mg)**2});return c/Math.sqrt(va*vg)}
+ function draw(mode){clear(s);const x0=60,y0=20,W=420,H=240;const sx=v=>x0+v/100*W,sy=v=>y0+H-v/100*H;
+  pframe(s,x0,y0,W,H,"#fff","#d8d4cb");tx(s,x0+W/2,y0+H+30,"Athletic ability",{"text-anchor":"middle"});tx(s,22,y0+H/2,"Grades",{transform:`rotate(-90 22 ${y0+H/2})`,"text-anchor":"middle"});
+  const g=el("g",{"shape-rendering":"crispEdges"},s);
+  pts.forEach(p=>{const vis=mode=="all"||p[2];el("rect",{x:Math.round(sx(p[0]))-3,y:Math.round(sy(p[1]))-3,width:6,height:6,fill:p[2]?C.r[2]:C.wrong,opacity:vis?.85:.1},g)});
+  if(mode=="adm")el("line",{x1:sx(20),y1:sy(100),x2:sx(100),y2:sy(20),stroke:C.inv,"stroke-width":2,"stroke-dasharray":"6 4"},s);
+  const r=corr(mode=="all"?pts:pts.filter(p=>p[2]));
+  tx(s,520,60,mode=="all"?"All applicants":"Admitted only",{class:"px",style:"font-size:12px"});tx(s,520,92,"correlation");
+  tx(s,520,130,(r>=0?"+":"")+r.toFixed(2),{style:"font-size:36px;fill:#2b2b2b;font-family:Georgia,serif"});
+  tx(s,520,160,mode=="all"?"≈ no link":"negative link appears",{style:"font-size:12.5px;fill:"+(mode=="all"?"#6b6b6b":"#b5654f")});
+  el("rect",{x:520,y:194,width:8,height:8,fill:C.r[2]},s);tx(s,534,202,"admitted");el("rect",{x:520,y:214,width:8,height:8,fill:C.wrong},s);tx(s,534,222,"rejected")}
+ draw("all");const c=s.previousElementSibling;c.querySelectorAll("button").forEach(b=>b.onclick=()=>{c.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");draw(b.dataset.v)});})();
+
+/* 7.1 patterns */
+(function(){const s=document.getElementById("fig-patterns");const cols=[C.flip,C.dir,C.adj],names=["Answer flip","Direction error","Adjustment confusion"];
+ [["Claude Sonnet 4.6","anthropic",[115,163,34]],["Gemini 2.5 Flash","google",[265,12,178]]].forEach((r,i)=>{const y=i*RH+18;if(i)sep(s,y-RH/2);rowLabel(s,y,r[0],r[1]);const tot=r[2].reduce((a,b)=>a+b);
+  pill(s,X0,y-BH/2,BW,BH,cum(r[2]).map((v,j)=>({v,c:cols[j],tip:`${names[j]}: ${r[2][j]} (${Math.round(r[2][j]/tot*100)}%)`})),tot,false);
+  tx(s,LX,y+4,r[2].map(v=>Math.round(v/tot*100)+"%").join(" · "),{class:"val"})});s.setAttribute("viewBox","0 0 720 70");})();
+
+/* 8.1 thinking */
+(function(){const f=document.getElementById("fig-fixed");rowLabel(f,18,"Rerun answers");
+ pill(f,X0,11,BW,BH,[{v:114,c:C.neu,tip:"114 fixed"},{v:153,c:C.neg,tip:"39 broken"}],153,false);
+ tx(f,LX,22,"114 fixed · 39 broken",{class:"val"});tx(f,X0,52,"Net +75 answers · 88.60% → 90.23% on the rerun subset",{class:"lab",style:"font-weight:600"});
+ const s=document.getElementById("fig-think");const d=[["Correlation",6.1],["Natural direct effect",3.4],["Natural indirect effect",3.0],["Deterministic counterfactual",2.8],["Backdoor adjustment",1.7],["Effect on the treated",1.6],["Average treatment effect",0.1],["Marginal probability",-0.5],["Collider bias",-0.6]];
+ const mid=X0+60,sc=46;
+ d.forEach((r,i)=>{const y=i*RH+18;if(i)sep(s,y-RH/2);tx(s,0,y+4,r[0],{class:"lab"});const w=Math.max(BH,Math.abs(r[1])*sc);
+  if(r[1]>=0){el("rect",{x:mid,y:y-BH/2,width:w,height:BH,rx:BH/2,fill:C.neu,"data-tip":`${r[0]}: +${r[1]} pts`},s);tx(s,mid+w+8,y+4,"+"+r[1].toFixed(1),{class:"val"})}
+  else{el("rect",{x:mid-w,y:y-BH/2,width:w,height:BH,rx:BH/2,fill:C.neg,"data-tip":`${r[0]}: ${r[1]} pts`},s);tx(s,mid-w-8,y+4,"−"+Math.abs(r[1]).toFixed(1),{class:"val","text-anchor":"end"})}});
+ el("line",{x1:mid,x2:mid,y1:2,y2:d.length*RH,stroke:C.ink,opacity:.6},s);tx(s,mid,d.length*RH+14,"0",{"text-anchor":"middle"});tx(s,mid+6*sc,d.length*RH+14,"+6 pts",{"text-anchor":"middle"});
+ s.setAttribute("viewBox",`0 0 720 ${d.length*RH+20}`);})();
+
+/* scrollspy */
+(function(){const links=[...document.querySelectorAll("#toc a")];const ids=links.map(a=>document.querySelector(a.getAttribute("href")));
+ const on=()=>{let k=0;ids.forEach((h,i)=>{if(h.getBoundingClientRect().top<140)k=i});links.forEach((a,i)=>a.classList.toggle("on",i==k))};document.addEventListener("scroll",on,{passive:true});on();})();
+</script>
+</body>
+</html>

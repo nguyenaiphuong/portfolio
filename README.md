@@ -1,51 +1,93 @@
 # Ai Phuong Nguyen — portfolio
 
-A responsive static portfolio for GitHub Pages. No framework, build step, API keys or paid hosting needed. The initial three project descriptions are based on your supplied CV. Their covers are illustrative placeholders, not actual research figures. Add your own work samples and links before sharing with recruiters.
+Vanilla HTML, CSS and JavaScript portfolio. No framework or build step. The gallery contains five cards representing six work samples: two websites, two blogs, and one paired-poster project.
 
-## 1. Preview locally
+## Local preview
 
-Unzip the download, then open `index.html` in a browser. Keep `styles.css`, `projects.js`, `app.js`, and `assets/` in the same folder. You can also run `python -m http.server 8000` inside the folder and visit `http://localhost:8000`.
+From this repository run `python3 -m http.server 8000`, then open `http://localhost:8000/`. To test the GitHub Pages subdirectory, serve its parent folder and open `http://localhost:8000/portfolio/`.
 
-## 2. Add or update work
+The Causal LLM article is a portfolio-hosted work sample. Its official blog has not been published; the portfolio preview is served from `demos/causal-llm/index.html`.
 
-All project content is in `projects.js`. Open it in a text editor (VS Code or GitHub's file editor). Add an image to `assets/`, then edit the matching project:
+## Đặt ảnh ở đâu và đổi thumbnail thế nào?
+
+Ảnh nằm trong `assets/projects/`, mỗi dự án có một thư mục riêng. Thumbnail đang sử dụng:
+
+| Dự án | File thumbnail |
+| --- | --- |
+| PruneGround | `assets/projects/pruneground/uploaded-cover.png` |
+| SwarmHarm | `assets/projects/swarmharm/uploaded-cover.png` |
+| Swarm Review — On the Threats and Prospects of AI Agent Swarms | `assets/projects/swarm-review/uploaded-cover.png` |
+| Causal LLM | `assets/projects/causal-llm/causal-ladder-cover.webp` |
+| Scientific Posters | Hai ảnh gốc trong `assets/projects/scientific-posters/`, khai báo bằng `coverImages` |
+
+Để thay ảnh:
+
+1. Upload ảnh PNG, JPG hoặc WebP vào thư mục đúng dự án. Có thể thay trực tiếp file thumbnail hiện tại, giữ nguyên tên để không phải sửa đường dẫn.
+2. Nếu dùng tên file mới, mở `projects.js`, tìm dự án bằng `id`, rồi sửa `cover` thành đường dẫn mới và cập nhật `coverAlt` mô tả ảnh.
+3. Muốn thêm ảnh bên trong cửa sổ chi tiết dự án, thêm vào mảng `gallery` của dự án đó.
+4. Commit/push thay đổi lên `main`; GitHub Pages sẽ cập nhật theo cấu hình của repository. Nếu vẫn thấy ảnh cũ, tải lại bằng Ctrl+Shift+R.
+
+Ví dụ đổi thumbnail PruneGround:
 
 ```js
-cover: "assets/pruneground-cover.png",
-coverAlt: "Screenshot of the PruneGround project website",
+cover: "assets/projects/pruneground/my-new-thumbnail.png",
+coverAlt: "PruneGround interactive 3D explorer",
+```
+
+Dùng đường dẫn tương đối như trên, không dùng đường dẫn trên máy tính (`C:\...` hoặc `/home/...`) và không thêm `/` ở đầu đường dẫn. Nên đặt tên file không dấu, không khoảng trắng. Ảnh thumbnail dùng khung tỷ lệ khoảng 1.58:1 và được căn giữa; poster gốc được hiển thị đầy đủ, không cắt nội dung.
+
+## Project content
+
+`projects.js` is the primary source. Each entry has a unique `id`, `title`, `category`, `subtitle`, `description`, `theme`, `tags`, and `published`. Only `published: true` entries appear. Category buttons derive from visible entries. Optional `role`, `challenge`, `contribution` and `deliverables` describe verified contributions; omit unknown fields rather than inventing claims.
+
+Use a locally stored `cover` and descriptive `coverAlt`. Add screenshot galleries and external actions:
+
+```js
+cover: 'assets/projects/project-name/interface-cover.webp',
+coverAlt: 'Description of the actual interface',
 gallery: [
-  { src: "assets/pruneground-figure1.png", alt: "Method overview", caption: "Method overview — figure design" },
-  { src: "assets/pruneground-results.jpg", caption: "Selected results visualization" }
+  { src: 'assets/projects/project-name/methodology.webp',
+    alt: 'Methodology visualization', caption: 'A short explanation.' }
 ],
-links: [
-  { label: "Live website", url: "https://your-real-project-url.example" },
-  { label: "Download poster", url: "assets/poster.pdf" }
-],
-published: true
+links: [{ label: 'Visit website', url: 'https://actual-project-url.com/' }]
 ```
 
-Replace the example URL with a real URL. Use `published: false` to hide drafts. Three unpublished example entries (blog, poster, dashboard) are already included; copy them to add more projects. Use a unique `id`, a short `title`, a real `role`, and concise descriptions of your own contributions. Supported categories: `Websites`, `Figures`, `Blogs`, `Posters & slides`, `Data visualization`. Group multiple outputs from one research project under the same entry if you prefer, with multiple gallery items and links. To show the project in another category, either choose its primary category or add a distinct entry for that work.
+External links open in new tabs with `noopener noreferrer`. Keep paths relative, without a leading `/`, for GitHub Pages `/portfolio/` compatibility. Screenshots must show actual work; do not substitute illustrative placeholders.
 
-For unpublished papers, medical images, or team research, only upload assets you have permission to disclose. Remove patient identifiers and confidential information. Do not upload draft manuscripts or private datasets without authorization.
+## Multiple original posters in one card
 
-## 3. Publish on GitHub Pages
+Use `coverImages` to place two uncropped original images together on the lavender canvas. Use matching gallery entries for readable individual images:
 
-1. Sign in to GitHub and create a public repository named `portfolio` (or `nguyenaiphuong.github.io` for your main user site, if that name is available).
-2. Upload the **contents** of this folder, not the outer folder, to the repository root on `main`. Keep `index.html` at the root and include the `assets/` folder.
-3. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch**. Select `main` and `/ (root)`, then Save.
-4. Once GitHub shows the deployment URL, open it and test it. A repo named `portfolio` under `nguyenaiphuong` normally has the URL `https://nguyenaiphuong.github.io/portfolio/`. A user-site repo normally uses `https://nguyenaiphuong.github.io/`. These are expected addresses, not deployed sites yet.
-5. Add the actual working URL to your CV and LinkedIn.
-
-## 4. Personalize the site
-
-- `index.html`: headline, about, contact links. The initial site intentionally does not publish your phone number or personal email. Add a contact email only if you want it public.
-- `styles.css`: theme, fonts, spacing, layout.
-- `projects.js`: projects, images, galleries and links.
-- `app.js`: filtering and project details. Normally no changes needed.
-- `.nojekyll`: tells GitHub Pages to serve these static files without Jekyll processing.
-
-Suggested CV line:
-
-```latex
-\href{https://YOUR-PUBLISHED-PORTFOLIO-URL}{\underline{Scientific Communication Portfolio}}
+```js
+coverStyle: 'poster',
+coverImages: [
+  { src: 'assets/projects/scientific-posters/rexu-original.png', alt: 'RExU poster' },
+  { src: 'assets/projects/scientific-posters/s-think-original.png', alt: 'S-Think poster' }
+],
+gallery: [
+  { src: 'assets/projects/scientific-posters/rexu-original.png',
+    alt: 'RExU poster', title: 'RExU', caption: 'Method comparison.', expandable: true }
+]
 ```
+
+The viewer uses a native modal dialog: Tab stays in the viewer, Escape closes it, Left/Right switch images, and closing restores focus. Images retain their aspect ratio. “Open original image” gives access to the original resolution and browser zoom. The supplied PNGs are copied byte-for-byte.
+
+## Local interactive HTML demos
+
+Store the complete original article in `demos/project-name/index.html`, including any required relative assets. Add:
+
+```js
+demo: { src: 'demos/project-name/index.html', title: 'Interactive article title' }
+```
+
+“Explore interactive article” loads it on demand in an iframe with `loading="lazy"` and `sandbox="allow-scripts"`. It runs with an opaque origin, isolated from the parent, while JavaScript charts and controls continue to work. The iframe is removed when its modal closes. “Open full-page article” opens the same local document in a new tab. The supplied Causal LLM file is preserved byte-for-byte; its Google Fonts dependency requires internet access, with a monospace fallback when offline.
+
+## Files and verification
+
+- `index.html`: page sections; About precedes the project gallery, titled “Some visual communication projects”.
+- `styles.css`: existing visual system plus poster, viewer and iframe styles.
+- `app.js`: data-driven gallery, filters, native project modal, poster viewer and local preview.
+- `assets/projects/`: authentic screenshots and original scientific posters. See `assets/projects/SOURCES.md`.
+- `validation/`: before/after screenshots, browser check script and results.
+
+Run browser checks with Playwright installed outside this static site: `NODE_PATH=/path/to/node_modules node validation/browser-check.cjs`. Set `PORTFOLIO_URL` to your local portfolio URL if needed. No build or runtime dependency is added to the site.

@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "Uploaded thumbnails load at 1440, 768, 390px",
+    "About appears before project gallery",
+    "Heading updated",
+    "Five cards retained",
+    "No horizontal overflow or JavaScript errors"
+  ],
+  "errors": []
+}
