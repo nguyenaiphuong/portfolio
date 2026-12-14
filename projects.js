@@ -87,7 +87,7 @@ window.PORTFOLIO_PROJECTS = [
     "title": "Scientific Posters",
     "category": "Posters & slides",
     "year": "2026",
-    "subtitle": "S-Think & RExU · Research visualization",
+    "subtitle": "RExU & S-Think · Research visualization",
     "theme": "lavender",
     "coverStyle": "poster",
     "description": "Scientific visualizations translating complex AI methodologies and experimental findings into clear, structured visual narratives.",
@@ -112,6 +112,13 @@ window.PORTFOLIO_PROJECTS = [
         "alt": "RExU scientific poster",
         "title": "RExU — Recovery-Expert Unlearning for Mixture-of-Experts LLMs",
         "caption": "A methodological comparison between affinity-based expert selection and recovery-driven expert unlearning in mixture-of-experts language models.",
+        "expandable": true
+      },
+      {
+        "src": "assets/projects/scientific-posters/s-think-original.png",
+        "alt": "S-Think scientific poster",
+        "title": "S-Think — Reasoning-Aware Medical Image Segmentation",
+        "caption": "A scientific overview of reasoning-aware medical image segmentation, including architecture, annotation workflow and reasoning-stage ablation.",
         "expandable": true
       }
     ],

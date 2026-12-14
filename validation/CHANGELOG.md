@@ -27,3 +27,7 @@ No push or deployment was performed.
 - Raised portfolio reading text to 16px and card subtitles, metadata, tags, navigation and actions to 15px; adapted mobile header spacing.
 - Both blogs now open role/challenge/contribution/deliverables details with distinct contribution descriptions. Causal LLM has only one full-page article action, no iframe.
 - Removed Selected visuals; Scientific Posters opens only the RExU image/caption section without the shared canvas. The existing dual-poster thumbnail remains.
+
+## Poster clarification
+
+- Restored S-Think below RExU in the poster detail view, with both original images, captions and image expansion. Kept the simplified layout without the combined canvas header.

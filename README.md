@@ -42,7 +42,7 @@ Toàn bộ card (ảnh, tiêu đề và nút phía dưới) là vùng có thể 
 
 - PruneGround và SwarmHarm mở thẳng website tương ứng trong tab mới.
 - Hai blog mở chi tiết gồm My role, The challenge, My contribution và Deliverables. Swarm Review có nút Read article; Causal LLM chỉ có nút Open full page article, mở bài HTML gốc trong tab mới.
-- Scientific Posters giữ ảnh đôi ở thumbnail; khi mở chỉ hiển thị phần RExU, caption và nút phóng lớn. Không còn canvas gộp hoặc phần Selected visuals.
+- Scientific Posters giữ ảnh đôi ở thumbnail; khi mở hiển thị RExU trước, S-Think sau, mỗi ảnh có caption và nút phóng lớn. Không còn canvas gộp hoặc phần Selected visuals.
 
 Trường `href` trong `projects.js` đặt đích đến trực tiếp cho card. Bỏ `href` để mở chi tiết. Dùng `view: "posters"` và `gallery` cho poster được mở; `coverImages` điều khiển riêng các ảnh trên thumbnail.
 
@@ -76,7 +76,7 @@ gallery: [
 ]
 ```
 
-The current detail view shows RExU; add another `gallery` entry to show more posters. The expanded image viewer uses a native modal dialog: Tab stays in the viewer, Escape closes it, Left/Right switch images, and closing restores focus. Images retain their aspect ratio. “Open original image” gives access to the original resolution and browser zoom. The supplied PNGs are copied byte-for-byte.
+The detail view shows RExU first and S-Think second, each with its own caption and image expansion. The expanded image viewer uses a native modal dialog: Tab stays in the viewer, Escape closes it, Left/Right switch images, and closing restores focus. Images retain their aspect ratio. “Open original image” gives access to the original resolution and browser zoom. The supplied PNGs are copied byte-for-byte.
 
 ## Local interactive HTML demos
 

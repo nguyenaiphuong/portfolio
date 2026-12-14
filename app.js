@@ -58,7 +58,7 @@
       const g=element('div','gallery'+(images.some(i=>i.expandable)?' gallery-posters':''));
       images.forEach((i,index)=>{
         const f=element('figure',posterCanvas?'poster-print':''),im=element('img');im.src=i.src;im.alt=i.alt||i.caption||p.title+' work sample';im.loading='lazy';
-        if(i.title){const heading=element(posterCanvas?'h2':'h4',posterCanvas?'detail-heading':'',i.title);if(posterCanvas)heading.id='detail-title';f.append(heading);}
+        if(i.title){const heading=element(posterCanvas?'h2':'h4',posterCanvas?'detail-heading':'',i.title);if(posterCanvas&&index===0)heading.id='detail-title';f.append(heading);}
         if(i.expandable){const button=element('button','poster-expand');button.type='button';button.setAttribute('aria-label','Enlarge '+i.title);button.append(im,element('span','','Inspect full-resolution poster ↗'));button.addEventListener('click',()=>openPoster(images,index,button));f.append(button);}else f.append(im);
         if(i.caption)f.append(element('figcaption','',i.caption));g.append(f);
       });
