@@ -40,7 +40,7 @@ Dùng đường dẫn tương đối như trên, không dùng đường dẫn tr
 
 Toàn bộ card (ảnh, tiêu đề và nút phía dưới) là vùng có thể nhấn:
 
-- PruneGround và SwarmHarm mở thẳng website tương ứng trong tab mới.
+- PruneGround và SwarmHarm mở chi tiết gồm My role, The challenge, My contribution và Deliverables; nút Visit website mở website tương ứng trong tab mới. PruneGround có thông tin oral presentation tại EMNLP (A*).
 - Hai blog mở chi tiết gồm My role, The challenge, My contribution và Deliverables. Swarm Review có nút Read article; Causal LLM chỉ có nút Open full page article, mở bài HTML gốc trong tab mới.
 - Scientific Posters giữ ảnh đôi ở thumbnail; khi mở hiển thị RExU trước, S-Think sau, mỗi ảnh có caption và nút phóng lớn. Không còn canvas gộp hoặc phần Selected visuals.
 

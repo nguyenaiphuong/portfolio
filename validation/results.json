@@ -1,10 +1,10 @@
 {
-  "base": "http://127.0.0.1:8004/",
+  "base": "http://127.0.0.1:8005/",
   "checks": [
-    "1440px: 5/2/2/1 filters; text >=15px; both blog detail modals with 4 contribution sections; no Selected visuals or iframe; one full-page Causal action; RExU then S-Think, both captions, enlargement and keyboard navigation; no overflow",
-    "768px: 5/2/2/1 filters; text >=15px; both blog detail modals with 4 contribution sections; no Selected visuals or iframe; one full-page Causal action; RExU then S-Think, both captions, enlargement and keyboard navigation; no overflow",
-    "390px: 5/2/2/1 filters; text >=15px; both blog detail modals with 4 contribution sections; no Selected visuals or iframe; one full-page Causal action; RExU then S-Think, both captions, enlargement and keyboard navigation; no overflow",
-    "Website card destinations retained; full-page article action opens original local HTML with working stepper and collider controls"
+    "1440px: 5/2/2/1 filters; text >=15px; all 4 website/blog detail modals with role, challenge, contribution, deliverables; PruneGround EMNLP oral and correct Visit website links; no Selected visuals or iframe; one full-page Causal action; RExU then S-Think, both captions, enlargement and keyboard navigation; no overflow",
+    "768px: 5/2/2/1 filters; text >=15px; all 4 website/blog detail modals with role, challenge, contribution, deliverables; PruneGround EMNLP oral and correct Visit website links; no Selected visuals or iframe; one full-page Causal action; RExU then S-Think, both captions, enlargement and keyboard navigation; no overflow",
+    "390px: 5/2/2/1 filters; text >=15px; all 4 website/blog detail modals with role, challenge, contribution, deliverables; PruneGround EMNLP oral and correct Visit website links; no Selected visuals or iframe; one full-page Causal action; RExU then S-Think, both captions, enlargement and keyboard navigation; no overflow",
+    "Website contribution details restored; full-page article action opens original local HTML with working stepper and collider controls"
   ],
   "errors": [],
   "missing": []

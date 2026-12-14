@@ -11,11 +11,11 @@ window.PORTFOLIO_PROJECTS = [
     "description": "An interactive research website explaining spatial pruning and 3D visual grounding through scientific figures, visual storytelling and interactive 3D demonstrations.",
     "role": "Independent website design and development",
     "challenge": "Organize complex research contributions, methods and results into an approachable digital experience.",
-    "contribution": "Designed and developed the complete research website, structuring technical content and visual materials to help readers understand the work.",
+    "contribution": "Designed and developed the complete research website, structuring technical content, scientific figures and interactive 3D demonstrations to help readers understand the work. PruneGround was selected for an oral presentation at EMNLP (A*).",
     "deliverables": [
       "Research website",
-      "Research communication",
-      "Visual presentation"
+      "Interactive 3D visualizations",
+      "Scientific communication for an EMNLP (A*) oral presentation"
     ],
     "tags": [
       "Web design",
@@ -41,8 +41,7 @@ window.PORTFOLIO_PROJECTS = [
       }
     ],
     "published": true,
-    "coverAlt": "PruneGround 3D explorer showing chair selection through spatial relationships",
-    "href": "https://leduckhai.github.io/PruneGround/"
+    "coverAlt": "PruneGround 3D explorer showing chair selection through spatial relationships"
   },
   {
     "id": "swarmharm",
@@ -79,8 +78,7 @@ window.PORTFOLIO_PROJECTS = [
       }
     ],
     "published": true,
-    "coverAlt": "SwarmHarm visual overview of agent formation, failure modes, whistleblowing and monitoring",
-    "href": "https://swarmharm.com/"
+    "coverAlt": "SwarmHarm visual overview of agent formation, failure modes, whistleblowing and monitoring"
   },
   {
     "id": "scientific-posters",

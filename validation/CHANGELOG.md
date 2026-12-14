@@ -31,3 +31,8 @@ No push or deployment was performed.
 ## Poster clarification
 
 - Restored S-Think below RExU in the poster detail view, with both original images, captions and image expansion. Kept the simplified layout without the combined canvas header.
+
+## Website contribution details
+
+- Restored My role, The challenge, My contribution and Deliverables for PruneGround and SwarmHarm. Visit website remains available inside each detail view.
+- Added PruneGround’s EMNLP (A*) oral-presentation selection to its contribution and deliverables without claiming the portfolio owner personally delivered the talk.
