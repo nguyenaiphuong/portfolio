@@ -1,12 +1,11 @@
 {
-  "base": "http://127.0.0.1:8000/portfolio/",
+  "base": "http://127.0.0.1:8002/",
   "checks": [
-    "1440px: filter counts 5/2/2/1; all 5 modals; covers; safe links; no overflow; Escape and focus restoration",
-    "768px: filter counts 5/2/2/1; all 5 modals; covers; safe links; no overflow; Escape and focus restoration",
-    "390px: filter counts 5/2/2/1; all 5 modals; covers; safe links; no overflow; Escape and focus restoration",
-    "Poster viewer: both originals, arrows, focus trap, Escape closes only viewer",
-    "Additional checks: tooltips, advancing animation, article navigation, mobile/tablet stepper and collider controls, responsive poster viewer, iframe teardown, all three external project actions",
-    "Causal article: lazy loading, sandbox isolation, all SVG charts, six CausalCoT steps, collider simulation, both replay controls, full-page local link"
+    "1440px: 5/2/2/1 filters; direct card destinations; full-card poster click; floating canvas cards S-Think then RExU with captions; image viewer; Escape; no overflow",
+    "768px: 5/2/2/1 filters; direct card destinations; full-card poster click; floating canvas cards S-Think then RExU with captions; image viewer; Escape; no overflow",
+    "390px: 5/2/2/1 filters; direct card destinations; full-card poster click; floating canvas cards S-Think then RExU with captions; image viewer; Escape; no overflow",
+    "Clicking all three external thumbnails opens exact supplied websites directly without a project modal",
+    "Causal thumbnail opens original local HTML directly; no iframe or modal; SVGs, stepper, collider controls, tooltips, animation, replay and responsive interactions pass"
   ],
   "errors": [],
   "missing": []

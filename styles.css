@@ -20,3 +20,13 @@ dialog.lightbox{max-width:calc(100vw - 24px);width:1480px;max-height:94vh;paddin
 .poster-original{display:inline-block;font-size:13px;text-decoration:underline;margin-bottom:14px}
 .lightbox-image{display:block;width:100%;height:auto}
 @media(max-width:560px){.cover.cover-posters{padding:14px;gap:10px}.article-preview iframe{height:70vh}.lightbox-bar h2{font-size:20px}.lightbox-bar button{padding:6px 9px;font-size:12px}}
+/* One accessible action covers each project card. */
+.project{position:relative}
+.project .view::after{content:"";position:absolute;inset:0;z-index:1;border-radius:9px}
+.project:focus-within{outline:3px solid #8979a6;outline-offset:4px}
+dialog.poster-canvas{width:1200px;max-width:calc(100vw - 30px);background:#f1edf3}
+.poster-canvas .gallery-posters{gap:30px}
+.poster-canvas .poster-print{padding:24px;background:#fffefa;border:1px solid #ded8e3;border-radius:9px;box-shadow:0 8px 24px #38273b0d}
+.poster-canvas .gallery h4{font-size:27px}
+.poster-canvas .gallery figcaption{font-size:14px;max-width:850px;margin-top:14px;line-height:1.65}
+@media(max-width:560px){.poster-canvas .poster-print{padding:14px}.poster-canvas .gallery h4{font-size:21px}}

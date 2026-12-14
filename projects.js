@@ -41,7 +41,8 @@ window.PORTFOLIO_PROJECTS = [
       }
     ],
     "published": true,
-    "coverAlt": "PruneGround 3D explorer showing chair selection through spatial relationships"
+    "coverAlt": "PruneGround 3D explorer showing chair selection through spatial relationships",
+    "href": "https://leduckhai.github.io/PruneGround/"
   },
   {
     "id": "swarmharm",
@@ -78,14 +79,15 @@ window.PORTFOLIO_PROJECTS = [
       }
     ],
     "published": true,
-    "coverAlt": "SwarmHarm visual overview of agent formation, failure modes, whistleblowing and monitoring"
+    "coverAlt": "SwarmHarm visual overview of agent formation, failure modes, whistleblowing and monitoring",
+    "href": "https://swarmharm.com/"
   },
   {
     "id": "scientific-posters",
     "title": "Scientific Posters",
     "category": "Posters & slides",
     "year": "2026",
-    "subtitle": "RExU & S-Think · Research visualization",
+    "subtitle": "S-Think & RExU · Research visualization",
     "theme": "lavender",
     "coverStyle": "poster",
     "description": "Scientific visualizations translating complex AI methodologies and experimental findings into clear, structured visual narratives.",
@@ -96,30 +98,31 @@ window.PORTFOLIO_PROJECTS = [
     "published": true,
     "coverImages": [
       {
-        "src": "assets/projects/scientific-posters/rexu-original.png",
-        "alt": "RExU scientific poster"
-      },
-      {
         "src": "assets/projects/scientific-posters/s-think-original.png",
         "alt": "S-Think scientific poster"
+      },
+      {
+        "src": "assets/projects/scientific-posters/rexu-original.png",
+        "alt": "RExU scientific poster"
       }
     ],
     "gallery": [
-      {
-        "src": "assets/projects/scientific-posters/rexu-original.png",
-        "alt": "RExU scientific poster",
-        "title": "RExU — Recovery-Expert Unlearning for Mixture-of-Experts LLMs",
-        "caption": "A methodological comparison between affinity-based expert selection and recovery-driven expert unlearning in mixture-of-experts language models.",
-        "expandable": true
-      },
       {
         "src": "assets/projects/scientific-posters/s-think-original.png",
         "alt": "S-Think scientific poster",
         "title": "S-Think — Reasoning-Aware Medical Image Segmentation",
         "caption": "A scientific overview of reasoning-aware medical image segmentation, including architecture, annotation workflow and reasoning-stage ablation.",
         "expandable": true
+      },
+      {
+        "src": "assets/projects/scientific-posters/rexu-original.png",
+        "alt": "RExU scientific poster",
+        "title": "RExU — Recovery-Expert Unlearning for Mixture-of-Experts LLMs",
+        "caption": "A methodological comparison between affinity-based expert selection and recovery-driven expert unlearning in mixture-of-experts language models.",
+        "expandable": true
       }
-    ]
+    ],
+    "view": "posters"
   },
   {
     "id": "swarm-review",
@@ -153,7 +156,8 @@ window.PORTFOLIO_PROJECTS = [
         "alt": "Swarm Review editorial layout",
         "caption": "Swarm Review editorial layout"
       }
-    ]
+    ],
+    "href": "https://swarmsafe.org/swarm-review/"
   },
   {
     "id": "causal-llm",
@@ -173,6 +177,7 @@ window.PORTFOLIO_PROJECTS = [
       "src": "demos/causal-llm/index.html",
       "title": "Causal LLM interactive article"
     },
-    "published": true
+    "published": true,
+    "href": "demos/causal-llm/index.html"
   }
 ];

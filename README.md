@@ -36,6 +36,16 @@ coverAlt: "PruneGround interactive 3D explorer",
 
 Dùng đường dẫn tương đối như trên, không dùng đường dẫn trên máy tính (`C:\...` hoặc `/home/...`) và không thêm `/` ở đầu đường dẫn. Nên đặt tên file không dấu, không khoảng trắng. Ảnh thumbnail dùng khung tỷ lệ khoảng 1.58:1 và được căn giữa; poster gốc được hiển thị đầy đủ, không cắt nội dung.
 
+## Khi nhấn vào card
+
+Toàn bộ card (ảnh, tiêu đề và nút phía dưới) là vùng có thể nhấn:
+
+- PruneGround, SwarmHarm và Swarm Review mở thẳng website tương ứng trong tab mới.
+- Scientific Posters mở canvas nền lavender với hai card nổi: S-Think trước, RExU sau. Mỗi poster có tiêu đề, ảnh gốc, caption và nút phóng lớn.
+- Causal LLM mở trực tiếp `demos/causal-llm/index.html` trong tab hiện tại, hiển thị toàn bộ bài HTML gốc và các tương tác. Không mở modal trung gian.
+
+Trường `href` trong `projects.js` đặt đích đến trực tiếp cho card. Dùng `view: "posters"` và `gallery` cho canvas poster. Thứ tự các phần tử trong `gallery` là thứ tự poster trên canvas.
+
 ## Project content
 
 `projects.js` is the primary source. Each entry has a unique `id`, `title`, `category`, `subtitle`, `description`, `theme`, `tags`, and `published`. Only `published: true` entries appear. Category buttons derive from visible entries. Optional `role`, `challenge`, `contribution` and `deliverables` describe verified contributions; omit unknown fields rather than inventing claims.
@@ -70,7 +80,7 @@ gallery: [
 ]
 ```
 
-The viewer uses a native modal dialog: Tab stays in the viewer, Escape closes it, Left/Right switch images, and closing restores focus. Images retain their aspect ratio. “Open original image” gives access to the original resolution and browser zoom. The supplied PNGs are copied byte-for-byte.
+The canvas displays the poster gallery as floating cards; the expanded image viewer uses a native modal dialog: Tab stays in the viewer, Escape closes it, Left/Right switch images, and closing restores focus. Images retain their aspect ratio. “Open original image” gives access to the original resolution and browser zoom. The supplied PNGs are copied byte-for-byte.
 
 ## Local interactive HTML demos
 
@@ -80,7 +90,7 @@ Store the complete original article in `demos/project-name/index.html`, includin
 demo: { src: 'demos/project-name/index.html', title: 'Interactive article title' }
 ```
 
-“Explore interactive article” loads it on demand in an iframe with `loading="lazy"` and `sandbox="allow-scripts"`. It runs with an opaque origin, isolated from the parent, while JavaScript charts and controls continue to work. The iframe is removed when its modal closes. “Open full-page article” opens the same local document in a new tab. The supplied Causal LLM file is preserved byte-for-byte; its Google Fonts dependency requires internet access, with a monospace fallback when offline.
+For optional projects without `href`, “Explore interactive article” loads it on demand in an iframe with `loading="lazy"` and `sandbox="allow-scripts"`. It runs with an opaque origin, isolated from the parent, while JavaScript charts and controls continue to work. The iframe is removed when its modal closes. “Open full-page article” opens the same local document in a new tab. The supplied Causal LLM file is preserved byte-for-byte; its Google Fonts dependency requires internet access, with a monospace fallback when offline.
 
 ## Files and verification
 

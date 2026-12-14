@@ -15,3 +15,9 @@ No push or deployment was performed.
 - Replaced PruneGround, SwarmHarm and Swarm Review thumbnails with the three uploaded PNGs, copied unchanged.
 - Moved About before the project gallery, updated section numbering and navigation order, and renamed the gallery “Some visual communication projects”.
 - Refreshed desktop, tablet and mobile screenshots and recorded targeted responsive checks in `thumbnail-update-results.json`.
+
+## Direct project navigation
+
+- Entire cards now open the three external sites directly, or the original local Causal LLM article without an intermediate modal.
+- Scientific Posters opens a lavender canvas with individual floating S-Think and RExU cards, in that order, each with its original image and caption.
+- Preserved keyboard image expansion, category filtering and all original article interactions.
